@@ -1,20 +1,33 @@
+import { relations } from 'drizzle-orm';
 import { pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const userTable = pgTable('user', {
     uid: uuid().defaultRandom().primaryKey(),
-    username: varchar({ length: 256 }),
-    passphrase: varchar(),
-    created_at: timestamp().defaultNow(),
+    email: varchar({ length: 256 }).notNull().unique(),
+    username: varchar({ length: 60 }).notNull(),
+    passphrase: varchar().notNull(),
+    created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
 });
 
 export const sessionTable = pgTable('session', {
-    uid: uuid().defaultRandom().primaryKey(),
-    expire: timestamp({ withTimezone: true }).defaultNow().notNull(),
-    user: uuid(),
+    uid: varchar({ length: 64 }).primaryKey(),
+    expire: timestamp({ withTimezone: true }).notNull(),
+    user: uuid().notNull().references(() => userTable.uid, { onDelete: 'cascade' }),
+    created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
 });
 
-export type NewUser = typeof userTable.$inferInsert;
-export type NewSession = typeof sessionTable.$inferInsert;
+export const userRelations = relations(userTable, ({ many }) => ({
+    sessions: many(sessionTable),
+}));
 
-export * from './league';
-export * from './rules';
+export const sessionRelations = relations(sessionTable, ({ one }) => ({
+    account: one(userTable, {
+        fields: [sessionTable.user],
+        references: [userTable.uid],
+    }),
+}));
+
+export type User = typeof userTable.$inferSelect;
+export type NewUser = typeof userTable.$inferInsert;
+export type Session = typeof sessionTable.$inferSelect;
+export type NewSession = typeof sessionTable.$inferInsert;

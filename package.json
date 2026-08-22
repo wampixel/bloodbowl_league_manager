@@ -14,7 +14,11 @@
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run && npm run test:e2e",
 		"test:e2e": "playwright test",
-		"db:start": "docker compose up",
+		"db:start": "docker compose up -d --wait",
+		"db:stop": "docker compose stop",
+		"db:down": "docker compose down",
+		"db:reset": "docker compose down -v && npm run db:setup",
+		"db:setup": "npm run db:start && npm run db:migrate && npm run db:seed",
 		"db:push": "drizzle-kit push",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
@@ -33,12 +37,8 @@
 		"@types/node": "^24",
 		"@vitest/browser-playwright": "^4.0.10",
 		"drizzle-kit": "^0.31.8",
-		"drizzle-orm": "^0.45.0",
 		"eslint": "^9.39.1",
 		"eslint-plugin-svelte": "^3.13.0",
-		"flowbite": "^4.0.1",
-		"flowbite-svelte": "^1.30.0",
-		"flowbite-svelte-icons": "^3.0.1",
 		"globals": "^16.5.0",
 		"playwright": "^1.56.1",
 		"svelte": "^5.43.8",
@@ -53,6 +53,7 @@
 	},
 	"dependencies": {
 		"bcryptjs": "^3.0.3",
+		"drizzle-orm": "^0.45.0",
 		"postgres": "^3.4.7"
 	}
 }

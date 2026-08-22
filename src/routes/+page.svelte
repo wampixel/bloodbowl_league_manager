@@ -1,20 +1,24 @@
 <script lang="ts">
-    import { Alert, Card, P } from 'flowbite-svelte';
+    import { resolve } from '$app/paths';
 
+    import { useI18n } from '$lib/i18n/context';
+    import Card from '$lib/components/ui/card.svelte';
+    import EmptyState from '$lib/components/ui/emptyState.svelte';
+    import { buttonClass } from '$lib/components/ui/buttonStyles';
+
+    const i18n = useI18n();
 </script>
 
-<div class="flex flex-col gap-2 w-full">
-  <Alert class="w-full text-center">
-    <P class="text-center">Prochaine date</P>
-  </Alert>
-  <div class="flex justify-center gap-2 w-full h-full">
-    <Card size="lg" class="p-2">
-      <h4 class="text-center font-bold text-xl">Division A</h4>
-    </Card>
-
-    <Card size="lg" class="p-2">
-      <h4 class="text-center font-bold text-xl">Division B</h4>
-    </Card>
-  </div>
-
-</div>
+<Card padded={false} banner>
+    <EmptyState
+        title={i18n.t('tNoPublicLeagues')}
+        description={i18n.t('tNoPublicLeaguesSub')}
+    >
+        {#snippet actions()}
+            <a href={resolve('/login')} class={buttonClass()}>{i18n.t('signIn')}</a>
+            <a href={resolve('/register')} class={buttonClass('secondary')}>
+                {i18n.t('tCreateAccount')}
+            </a>
+        {/snippet}
+    </EmptyState>
+</Card>

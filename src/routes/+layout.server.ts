@@ -1,0 +1,41 @@
+import {
+    countPendingApprovals,
+    getVisitorLeagueSummary,
+    listLeaguesForUser,
+    listPublicLeagues,
+} from '$lib/server/db/query/league';
+
+import type { LayoutServerLoad } from './$types';
+import type { LeagueSummary } from '$lib/types/league';
+
+const LEAGUE_IN_PATH = /^\/leagues\/([0-9a-fA-F-]{36})(?:\/|$)/;
+
+export const load: LayoutServerLoad = async ({ locals, url }) => {
+    const leagues = locals.user
+        ? await listLeaguesForUser(locals.user.uid)
+        : await listPublicLeagues();
+
+    const routeLeague = LEAGUE_IN_PATH.exec(url.pathname)?.[1] ?? null;
+
+    let currentLeague: LeagueSummary | null = routeLeague
+        ? leagues.find(league => league.uid === routeLeague) ?? null
+        : null;
+
+    if (!currentLeague && routeLeague)
+        currentLeague = await getVisitorLeagueSummary(routeLeague);
+
+    if (!currentLeague)
+        currentLeague = leagues[0] ?? null;
+
+    const pendingApprovals = currentLeague?.role === 'commissioner'
+        ? await countPendingApprovals(currentLeague.uid)
+        : 0;
+
+    return {
+        locale: locals.locale,
+        user: locals.user ?? null,
+        leagues,
+        currentLeague,
+        pendingApprovals,
+    };
+};

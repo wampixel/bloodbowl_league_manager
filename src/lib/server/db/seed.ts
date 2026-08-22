@@ -2,75 +2,131 @@ import { and, eq } from 'drizzle-orm';
 
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
-import * as schema from './schema/public';
-import { playerTable, playerToSkillTable, rosterTable, skillTable } from './schema/rules';
-
-import { normalizedMatch } from './query/filters';
-
-import type { NewPlayerToSkill } from './schema/rules';
+import * as schema from './schema';
+import {
+    keywordTable,
+    playerTable,
+    playerToKeywordTable,
+    playerToSkillTable,
+    rosterTable,
+    skillTable,
+} from './schema/rules';
 
 import { ROSTERS_RULES } from './static/rules';
 import { SKILLS } from './static/skills';
 
 type Database = PostgresJsDatabase<typeof schema>;
 
+const seedSkills = async (db: Database): Promise<Map<string, string>> => {
+    const stored = await db.query.skillTable.findMany({});
+    const byCode = new Map(stored.map(skill => [skill.code, skill]));
+
+    const missing = SKILLS.filter(skill => !byCode.has(skill.code));
+    if (missing.length > 0) {
+        const inserted = await db.insert(skillTable).values(missing).returning();
+        for (const skill of inserted) byCode.set(skill.code, skill);
+    }
+
+    for (const skill of SKILLS) {
+        const current = byCode.get(skill.code);
+        if (!current) continue;
+
+        const stale = current.type !== skill.type
+          || current.mandatory !== skill.mandatory
+          || current.parameter !== (skill.parameter ?? null);
+
+        if (stale)
+            await db.update(skillTable)
+                .set({
+                    type: skill.type,
+                    mandatory: skill.mandatory,
+                    parameter: skill.parameter ?? null,
+                })
+                .where(eq(skillTable.uid, current.uid));
+    }
+
+    return new Map([...byCode].map(([code, skill]) => [code, skill.uid]));
+};
+
+const seedKeywords = async (db: Database): Promise<Map<string, string>> => {
+    const codes = [...new Set(
+        Object.values(ROSTERS_RULES).flatMap(roster => roster.players.flatMap(player => [
+            ...player.keywords,
+            ...player.skills.map(skill => skill.keyword).filter(code => code !== undefined),
+        ])),
+    )];
+
+    const stored = await db.query.keywordTable.findMany({});
+    const byCode = new Map(stored.map(keyword => [keyword.code, keyword.uid]));
+
+    const missing = codes.filter(code => !byCode.has(code)).map(code => ({ code }));
+    if (missing.length > 0) {
+        const inserted = await db.insert(keywordTable).values(missing).returning();
+        for (const keyword of inserted) byCode.set(keyword.code, keyword.uid);
+    }
+
+    return byCode;
+};
+
 export const seed = async (db: Database) => {
-    const allSkills = await db.query.skillTable.findMany({});
-    const missingSkills = SKILLS.filter(skill => !allSkills.some(e => e.name === skill.name));
+    const skillIds = await seedSkills(db);
+    const keywordIds = await seedKeywords(db);
 
-    if (missingSkills.length > 0)
-        await db.insert(skillTable).values(missingSkills).onConflictDoNothing();
-
-    for (const [name, team] of Object.entries(ROSTERS_RULES)) {
+    for (const [code, team] of Object.entries(ROSTERS_RULES)) {
         const { players, ...rosterData } = team;
 
-        let roster = await db.query.rosterTable.findFirst({ where: eq(rosterTable.name, name) });
+        let roster = await db.query.rosterTable.findFirst({
+            where: eq(rosterTable.code, code),
+        });
         if (!roster) {
             const inserted = await db
                 .insert(rosterTable)
-                .values([{ uid: crypto.randomUUID(), name, ...rosterData }])
+                .values([{ code, ...rosterData }])
                 .onConflictDoNothing()
                 .returning();
             roster = inserted[0];
         }
-        if (!roster)
-            continue;
+        if (!roster) continue;
 
         for (const item of players) {
-            const { skills, ...player } = item;
-            const filters = [
-                normalizedMatch(playerTable.name, player.name as string),
-                eq(playerTable.roster, roster.uid),
-            ];
+            const { skills, keywords, ...player } = item;
 
-            if (await db.query.playerTable.findFirst({ where: and(...filters) }))
-                continue;
+            const existing = await db.query.playerTable.findFirst({
+                where: and(
+                    eq(playerTable.code, player.code),
+                    eq(playerTable.roster, roster.uid),
+                ),
+            });
+            if (existing) continue;
 
-            const newPlayer = await db
+            const [created] = await db
                 .insert(playerTable)
-                .values({ uid: crypto.randomUUID(), roster: roster.uid, ...player })
-                .onConflictDoNothing()
+                .values({ ...player, roster: roster.uid })
                 .returning();
-            if (newPlayer.length !== 1) {
-                console.error(`Error while adding player ${player.name}`);
+            if (!created) {
+                console.error(`Error while adding player ${player.code}`);
                 continue;
             }
 
-            const playerToSkills: NewPlayerToSkill[] = [];
-            for (const skill of skills) {
-                const found = await db.query.skillTable.findFirst({
-                    where: normalizedMatch(skillTable.name, skill),
-                });
-                if (found)
-                    playerToSkills.push({
-                        player: newPlayer[0].uid,
-                        skill: found.uid,
-                        display: skill,
-                    });
-            }
+            const skillRows = skills
+                .filter(skill => skillIds.has(skill.code))
+                .map(skill => ({
+                    player: created.uid,
+                    skill: skillIds.get(skill.code) as string,
+                    threshold: skill.threshold ?? null,
+                    keyword: skill.keyword ? keywordIds.get(skill.keyword) ?? null : null,
+                }));
+            if (skillRows.length > 0)
+                await db.insert(playerToSkillTable).values(skillRows).onConflictDoNothing();
 
-            if (playerToSkills.length > 0)
-                await db.insert(playerToSkillTable).values(playerToSkills).onConflictDoNothing();
+            const keywordRows = keywords
+                .filter(keyword => keywordIds.has(keyword))
+                .map(keyword => ({
+                    player: created.uid,
+                    keyword: keywordIds.get(keyword) as string,
+                }));
+            if (keywordRows.length > 0)
+                await db.insert(playerToKeywordTable).values(keywordRows).onConflictDoNothing();
         }
     }
 };
