@@ -7,7 +7,14 @@
     import Button from '$lib/components/ui/button.svelte';
     import Card from '$lib/components/ui/card.svelte';
     import Field from '$lib/components/ui/field.svelte';
+    import FormMessage from '$lib/components/ui/formMessage.svelte';
+    import IconButton from '$lib/components/ui/iconButton.svelte';
+    import ListRow from '$lib/components/ui/listRow.svelte';
     import PageTitle from '$lib/components/ui/pageTitle.svelte';
+    import TableHead from '$lib/components/ui/tableHead.svelte';
+    import PositionStats from '$lib/components/positionStats.svelte';
+    import SkillChips from '$lib/components/skillChips.svelte';
+    import SkillDetail from '$lib/components/skillDetail.svelte';
 
     import type { PositionOption } from '$lib/types/league';
     import type { ActionData, PageData } from './$types';
@@ -108,31 +115,35 @@
         return apothecary ? `${reroll} · ${i18n.t('tApothecary')}` : reroll;
     };
 
-    const STAT_CELL = 'stat-figure text-center text-label font-semibold';
-
-    const STEP_BUTTON = 'stat-figure flex size-5.5 items-center justify-center rounded-chip '
-      + 'border border-hairline-strong text-note text-ink-muted transition-colors '
-      + 'hover:border-accent-edge hover:text-ink disabled:opacity-30 '
-      + 'disabled:hover:border-hairline-strong';
+    let columns = $derived([
+        { label: i18n.t('tQuantity') },
+        { label: i18n.t('tColPos') },
+        { label: 'MA', align: 'center' as const },
+        { label: 'ST', align: 'center' as const },
+        { label: 'AG', align: 'center' as const },
+        { label: 'PA', align: 'center' as const },
+        { label: 'AV', align: 'center' as const },
+        { label: i18n.t('tSkills') },
+        { label: i18n.t('tCost'), align: 'right' as const },
+        { label: i18n.t('tTotal'), align: 'right' as const },
+    ]);
 </script>
 
 {#snippet stepperCell(position: PositionOption, quantity: number)}
     <div class="flex flex-none items-center gap-1.5">
-        <button
-            type="button"
+        <IconButton
+            hover="ink"
             aria-label="-1 {position.label}"
             disabled={quantity === 0}
             onclick={() => step(position.uid, -1, position.max)}
-            class={STEP_BUTTON}
-        >–</button>
+        >–</IconButton>
         <span class="stat-figure w-4 text-center text-body font-semibold">{quantity}</span>
-        <button
-            type="button"
+        <IconButton
+            hover="ink"
             aria-label="+1 {position.label}"
             disabled={quantity >= position.max}
             onclick={() => step(position.uid, 1, position.max)}
-            class={STEP_BUTTON}
-        >+</button>
+        >+</IconButton>
     </div>
 {/snippet}
 
@@ -144,18 +155,7 @@
 {/snippet}
 
 {#snippet skillChips(position: PositionOption)}
-    {#each position.skills as skill (skill.code)}
-        {@const key = `${position.uid}:${skill.code}`}
-        <button
-            type="button"
-            aria-expanded={openSkill === key}
-            onclick={() => (openSkill = openSkill === key ? null : key)}
-            class="rounded-badge border px-1.75 py-1 text-micro font-semibold transition-colors
-                {openSkill === key
-                    ? 'border-accent-edge bg-accent-soft text-accent'
-                    : 'border-hairline-strong text-ink-muted hover:border-accent-edge hover:text-ink'}"
-        >{skill.label}</button>
-    {/each}
+    <SkillChips skills={position.skills} prefix={position.uid} bind:open={openSkill} dense />
 {/snippet}
 
 {#snippet stepper(key: StaffKey, label: string, note: string, min: number, max: number)}
@@ -168,21 +168,19 @@
             <p class="stat-figure mt-0.75 text-micro text-ink-faint">{note}</p>
         </div>
         <div class="flex items-center gap-1.75">
-            <button
-                type="button"
+            <IconButton
+                hover="ink"
                 aria-label="-1 {label}"
                 disabled={staff[key] <= min}
                 onclick={() => stepStaff(key, -1, min, max)}
-                class={STEP_BUTTON}
-            >–</button>
+            >–</IconButton>
             <span class="stat-figure w-3 text-center text-body font-semibold">{staff[key]}</span>
-            <button
-                type="button"
+            <IconButton
+                hover="ink"
                 aria-label="+1 {label}"
                 disabled={staff[key] >= max}
                 onclick={() => stepStaff(key, 1, min, max)}
-                class={STEP_BUTTON}
-            >+</button>
+            >+</IconButton>
         </div>
     </div>
 {/snippet}
@@ -194,13 +192,7 @@
         kickerTone="accent"
     />
 
-    {#if form?.message}
-        <p
-            class="rounded-control border border-accent-edge bg-accent-soft px-3 py-2
-                text-body text-accent"
-            role="alert"
-        >{form.message}</p>
-    {/if}
+    <FormMessage message={form?.message} tone="danger" />
 
     <Card>
         <div class="flex flex-col gap-4">
@@ -229,22 +221,18 @@
                 <div class="mb-2.5 flex items-center gap-2.5">
                     <p class="kicker">{i18n.t('tRosterRace')}</p>
                     <div class="ml-auto flex gap-1.5">
-                        <button
-                            type="button"
+                        <IconButton
+                            size="md"
+                            hover="ink"
                             aria-label={i18n.t('tPrevRosters')}
                             onclick={() => scrollRail(-1)}
-                            class="stat-figure flex size-6.5 items-center justify-center rounded-badge
-                                border border-hairline-strong text-body text-ink/70 transition-colors
-                                hover:border-accent-edge hover:text-ink"
-                        >‹</button>
-                        <button
-                            type="button"
+                        >‹</IconButton>
+                        <IconButton
+                            size="md"
+                            hover="ink"
                             aria-label={i18n.t('tNextRosters')}
                             onclick={() => scrollRail(1)}
-                            class="stat-figure flex size-6.5 items-center justify-center rounded-badge
-                                border border-hairline-strong text-body text-ink/70 transition-colors
-                                hover:border-accent-edge hover:text-ink"
-                        >›</button>
+                        >›</IconButton>
                     </div>
                 </div>
 
@@ -295,26 +283,12 @@
         {/snippet}
 
         {#if positions.length}
-            <div
-                class="starter-grid hidden gap-2.5 border-b border-hairline bg-white/1.5
-                    px-4 py-2.5 lg:grid sm:px-5"
-            >
-                <div class="kicker">{i18n.t('tQuantity')}</div>
-                <div class="kicker">{i18n.t('tColPos')}</div>
-                <div class="kicker text-center">MA</div>
-                <div class="kicker text-center">ST</div>
-                <div class="kicker text-center">AG</div>
-                <div class="kicker text-center">PA</div>
-                <div class="kicker text-center">AV</div>
-                <div class="kicker">{i18n.t('tSkills')}</div>
-                <div class="kicker text-right">{i18n.t('tCost')}</div>
-                <div class="kicker text-right">{i18n.t('tTotal')}</div>
-            </div>
+            <TableHead {columns} class="starter-grid hidden bg-white/1.5 lg:grid" />
         {/if}
 
         {#each positions as position (position.uid)}
             {@const quantity = quantities[position.uid] ?? 0}
-            <div class="border-b border-rule px-4 py-3 sm:px-5">
+            <ListRow>
                 <div class="starter-grid hidden items-center gap-2.5 lg:grid">
                     {@render stepperCell(position, quantity)}
 
@@ -325,11 +299,13 @@
                         </span>
                     </div>
 
-                    <div class={STAT_CELL}>{position.move}</div>
-                    <div class={STAT_CELL}>{position.strength}</div>
-                    <div class={STAT_CELL}>{position.agility}+</div>
-                    <div class={STAT_CELL}>{position.passing}+</div>
-                    <div class={STAT_CELL}>{position.armour}+</div>
+                    <PositionStats
+                        move={position.move}
+                        strength={position.strength}
+                        agility={position.agility}
+                        passing={position.passing}
+                        armour={position.armour}
+                    />
 
                     <div class="flex min-w-0 flex-wrap gap-1">
                         {@render skillChips(position)}
@@ -370,19 +346,17 @@
                     </div>
                 </div>
 
-                {#each position.skills.filter(skill => openSkill === `${position.uid}:${skill.code}`) as skill (skill.code)}
-                    <div class="mt-2 rounded-r-tile border-l-2 border-accent bg-white/3 px-2.75 py-2.25">
-                        <p class="text-micro font-semibold text-ink">{skill.label}</p>
-                        <p class="mt-0.75 text-note leading-relaxed text-ink-muted">
-                            {skill.description ?? i18n.t('tNoDescription')}
-                        </p>
-                    </div>
-                {/each}
+                <SkillDetail
+                    skills={position.skills}
+                    prefix={position.uid}
+                    open={openSkill}
+                    dense
+                />
 
                 {#if quantity > 0}
                     <input type="hidden" name="position" value="{position.uid}:{quantity}" />
                 {/if}
-            </div>
+            </ListRow>
         {/each}
 
         {#if selected}

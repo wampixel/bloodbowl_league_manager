@@ -394,6 +394,36 @@ export const listTeamsByLeague = async (
       || a.name.localeCompare(b.name, locale));
 };
 
+export const listPendingTeamsByLeague = async (
+    leagueUid: string,
+    locale: Locale,
+): Promise<TeamCard[]> => {
+    const rows = await teamCardQuery()
+        .where(and(eq(teamTable.league, leagueUid), eq(teamTable.status, 'pending')))
+        .orderBy(asc(teamTable.name));
+
+    return toCards(rows, locale);
+};
+
+export const HELD_TEAM_STATUS = ['draft', 'pending', 'active'] as const;
+
+export const ownedTeamInLeague = async (
+    leagueUid: string,
+    owner: string,
+): Promise<string | null> => {
+    const [team] = await db
+        .select({ uid: teamTable.uid })
+        .from(teamTable)
+        .where(and(
+            eq(teamTable.league, leagueUid),
+            eq(teamTable.owner, owner),
+            inArray(teamTable.status, [...HELD_TEAM_STATUS]),
+        ))
+        .limit(1);
+
+    return team?.uid ?? null;
+};
+
 export const teamNameTaken = async (leagueUid: string, name: string): Promise<boolean> => {
     const [row] = await db
         .select({ uid: teamTable.uid })
@@ -427,8 +457,24 @@ export interface CreateTeamInput {
     joinAsCoach: boolean
 }
 
-export const createTeam = async (input: CreateTeamInput): Promise<string> =>
+export type CreateTeamResult
+    = | { created: true, uid: string }
+      | { created: false, reason: 'already_owns' };
+
+export const createTeam = async (input: CreateTeamInput): Promise<CreateTeamResult> =>
     db.transaction(async (tx) => {
+        const [owned] = await tx
+            .select({ uid: teamTable.uid })
+            .from(teamTable)
+            .where(and(
+                eq(teamTable.league, input.league),
+                eq(teamTable.owner, input.owner),
+                inArray(teamTable.status, [...HELD_TEAM_STATUS]),
+            ))
+            .limit(1);
+
+        if (owned) return { created: false, reason: 'already_owns' };
+
         const [team] = await tx
             .insert(teamTable)
             .values({
@@ -474,5 +520,5 @@ export const createTeam = async (input: CreateTeamInput): Promise<string> =>
                 .values({ league: input.league, user: input.owner, role: 'coach' })
                 .onConflictDoNothing();
 
-        return team.uid;
+        return { created: true, uid: team.uid };
     });

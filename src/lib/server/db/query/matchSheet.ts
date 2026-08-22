@@ -12,10 +12,17 @@ import {
     teamTable,
 } from '../schema';
 import { teamValues } from './team';
-import { positionLabel, skillLabel } from '$lib/server/rules/labels';
-import { MAX_ADVANCEMENTS, MAX_PLAYERS, MIN_PLAYERS, advancementCost } from '$lib/server/rules/bb2025';
+import { positionLabel, ruleDescription, skillLabel } from '$lib/server/rules/labels';
+import {
+    MAX_ADVANCEMENTS,
+    MAX_PLAYERS,
+    MIN_PLAYERS,
+    advancementCost,
+    canBeFielded,
+} from '$lib/server/rules/bb2025';
 
 import type { Locale } from '$lib/i18n';
+import type { PositionSkill } from '$lib/types/league';
 
 export type PlayerStatus = 'ok' | 'missing' | 'niggling' | 'dead';
 
@@ -25,8 +32,13 @@ export interface SquadPlayer {
     name: string
     position: string
     level: number
+    move: number
+    strength: number
+    agility: number
+    passing: number
+    armour: number
     stats: string
-    skills: string[]
+    skills: PositionSkill[]
     spp: number
     status: PlayerStatus
     selectable: boolean
@@ -61,24 +73,36 @@ export interface MatchSheet {
     maxPlayers: number
 }
 
-const statLine = (base: {
+interface BaseStats {
     move: number
     strength: number
     agility: number
     passing: number
     armour: number
-}, bonus: {
+}
+
+interface StatBonus {
     ma: number
     st: number
     ag: number
     pa: number
     av: number
-}): string => [
-    `MA ${base.move + bonus.ma}`,
-    `ST ${base.strength + bonus.st}`,
-    `AG ${Math.max(1, base.agility - bonus.ag)}+`,
-    `PA ${Math.max(1, base.passing - bonus.pa)}+`,
-    `AV ${base.armour + bonus.av}+`,
+}
+
+const effectiveStats = (base: BaseStats, bonus: StatBonus): BaseStats => ({
+    move: base.move + bonus.ma,
+    strength: base.strength + bonus.st,
+    agility: Math.max(1, base.agility - bonus.ag),
+    passing: Math.max(1, base.passing - bonus.pa),
+    armour: base.armour + bonus.av,
+});
+
+const statLine = (stats: BaseStats): string => [
+    `MA ${stats.move}`,
+    `ST ${stats.strength}`,
+    `AG ${stats.agility}+`,
+    `PA ${stats.passing}+`,
+    `AV ${stats.armour}+`,
 ].join(' · ');
 
 const statusOf = (player: {
@@ -183,27 +207,39 @@ export const matchSheet = async (
         teamValues([teamUid]),
     ]);
 
-    const skillsByPlayer = new Map<string, string[]>();
-    const skillsByPosition = new Map<string, string[]>();
+    const skillsByPlayer = new Map<string, PositionSkill[]>();
+    const skillsByPosition = new Map<string, PositionSkill[]>();
 
-    for (const row of innate) {
-        const label = skillLabel(locale, row.code, {
+    const toSkill = (row: {
+        code: string
+        threshold: number | null
+        keyword: string | null
+    }): PositionSkill => ({
+        code: row.code,
+        label: skillLabel(locale, row.code, {
             threshold: row.threshold,
             keyword: row.keyword,
-        });
-        skillsByPosition.set(row.position, [...(skillsByPosition.get(row.position) ?? []), label]);
+        }),
+        description: ruleDescription(locale, row.code),
+    });
+
+    for (const row of innate) {
+        skillsByPosition.set(
+            row.position,
+            [...(skillsByPosition.get(row.position) ?? []), toSkill(row)],
+        );
     }
 
     for (const row of acquired) {
-        const label = skillLabel(locale, row.code, {
-            threshold: row.threshold,
-            keyword: row.keyword,
-        });
-        skillsByPlayer.set(row.player, [...(skillsByPlayer.get(row.player) ?? []), label]);
+        skillsByPlayer.set(row.player, [...(skillsByPlayer.get(row.player) ?? []), toSkill(row)]);
     }
 
     const squad: SquadPlayer[] = players.map((player) => {
-        const status = statusOf(player);
+        const stats = effectiveStats(player, player);
+        const skills = [
+            ...(skillsByPosition.get(player.position) ?? []),
+            ...(skillsByPlayer.get(player.uid) ?? []),
+        ];
 
         return {
             uid: player.uid,
@@ -211,14 +247,14 @@ export const matchSheet = async (
             name: player.name || `#${player.number}`,
             position: positionLabel(locale, player.positionCode),
             level: player.advancements + 1,
-            stats: statLine(player, player),
-            skills: [
-                ...(skillsByPosition.get(player.position) ?? []),
-                ...(skillsByPlayer.get(player.uid) ?? []),
-            ],
+            ...stats,
+            stats: statLine(stats),
+            skills: skills.filter(
+                (skill, index) => skills.findIndex(other => other.code === skill.code) === index,
+            ),
             spp: player.spp,
-            status,
-            selectable: status !== 'dead' && status !== 'missing',
+            status: statusOf(player),
+            selectable: canBeFielded(player),
         };
     });
 

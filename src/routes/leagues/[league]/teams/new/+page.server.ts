@@ -4,6 +4,7 @@ import { translate } from '$lib/i18n';
 import {
     createTeam,
     listRosterOptions,
+    ownedTeamInLeague,
     teamNameTaken,
     type TeamSelection,
 } from '$lib/server/db/query/team';
@@ -52,6 +53,9 @@ const readCount = (value: FormDataEntryValue | null, fallback = 0): number | nul
 export const load: PageServerLoad = async ({ params, locals }) => {
     const user = requireUser(locals);
     const access = await requireLeagueEntry(params.league, locals);
+
+    if (await ownedTeamInLeague(params.league, user.uid))
+        redirect(303, `/leagues/${params.league}/my-team`);
 
     return {
         leagueName: access.league.name,
@@ -145,6 +149,9 @@ export const actions: Actions = {
         if (invalid)
             return fail(400, { values, message: t(BUILD_ERRORS[invalid]) });
 
+        if (await ownedTeamInLeague(params.league, user.uid))
+            return fail(409, { values, message: t('tAlreadyHasTeam') });
+
         if (await teamNameTaken(params.league, name))
             return fail(409, { values, message: t('tTeamNameTaken') });
 
@@ -155,7 +162,7 @@ export const actions: Actions = {
         const players = selection.reduce((count, entry) => count + entry.quantity, 0);
         const spent = squadCost(entries) + staffCost(staff);
 
-        await createTeam({
+        const outcome = await createTeam({
             league: params.league,
             owner: user.uid,
             name,
@@ -172,6 +179,9 @@ export const actions: Actions = {
             approvalSummary: `${chosen.label} · ${translate(locals.locale, 'tPlayersCount', { count: players })} · ${Math.round(spent / 1000)}k`,
             joinAsCoach: !access.isMember,
         });
+
+        if (!outcome.created)
+            return fail(409, { values, message: t('tAlreadyHasTeam') });
 
         redirect(303, '/me/teams');
     },

@@ -7,9 +7,10 @@
     import { useI18n } from '$lib/i18n/context';
     import Button from '$lib/components/ui/button.svelte';
     import Card from '$lib/components/ui/card.svelte';
-    import { buttonClass } from '$lib/components/ui/buttonStyles';
     import Field from '$lib/components/ui/field.svelte';
+    import FormMessage from '$lib/components/ui/formMessage.svelte';
     import PageTitle from '$lib/components/ui/pageTitle.svelte';
+    import { buttonClass } from '$lib/components/ui/buttonStyles';
     import Segmented from '$lib/components/ui/segmented.svelte';
 
     import type { Snippet } from 'svelte';
@@ -88,13 +89,7 @@
         subtitle={i18n.t('tCreateLeagueSub')}
     />
 
-    {#if form?.message}
-        <p
-            class="rounded-control border border-accent-edge bg-accent-soft px-3 py-2
-                text-body text-accent"
-            role="alert"
-        >{form.message}</p>
-    {/if}
+    <FormMessage message={form?.message} tone="danger" />
 
     <Card>
         <div class="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-4">

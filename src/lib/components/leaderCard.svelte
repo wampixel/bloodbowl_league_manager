@@ -2,6 +2,7 @@
     import { resolve } from '$app/paths';
 
     import { useI18n } from '$lib/i18n/context';
+    import IconButton from '$lib/components/ui/iconButton.svelte';
 
     import type { LeaderEntry } from '$lib/server/db/query/standings';
 
@@ -22,10 +23,6 @@
         if (!entries.length) return;
         index = (index + delta + entries.length) % entries.length;
     };
-
-    const ARROW = 'stat-figure flex size-5.5 items-center justify-center rounded-chip border '
-      + 'border-hairline-strong text-note text-ink-muted transition-colors '
-      + 'hover:border-accent-edge hover:text-accent disabled:opacity-30';
 </script>
 
 <div class="rounded-card border border-hairline bg-card px-4 py-4 sm:px-4.5">
@@ -37,20 +34,16 @@
                     {i18n.t('tLeaderRank', { rank: index + 1, total: entries.length })}
                 </span>
             {/if}
-            <button
-                type="button"
+            <IconButton
                 aria-label={i18n.t('tPrevLeader')}
                 disabled={entries.length < 2}
                 onclick={() => move(-1)}
-                class={ARROW}
-            >‹</button>
-            <button
-                type="button"
+            >‹</IconButton>
+            <IconButton
                 aria-label={i18n.t('tNextLeader')}
                 disabled={entries.length < 2}
                 onclick={() => move(1)}
-                class={ARROW}
-            >›</button>
+            >›</IconButton>
         </div>
     </div>
 

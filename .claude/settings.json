@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx *)",
+      "Bash(docker compose *)"
+    ],
+    "deny": [
+      "Bash(npm run db:reset *)",
+      "Bash(npm run db:down *)",
+      "Bash(npm run db:push *)",
+      "Bash(docker compose down *)"
+    ]
+  }
+}

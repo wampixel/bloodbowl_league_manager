@@ -6,9 +6,16 @@
     import { useI18n } from '$lib/i18n/context';
     import Button from '$lib/components/ui/button.svelte';
     import Card from '$lib/components/ui/card.svelte';
+    import EmptyCard from '$lib/components/ui/emptyCard.svelte';
     import EmptyState from '$lib/components/ui/emptyState.svelte';
+    import FormMessage from '$lib/components/ui/formMessage.svelte';
+    import ListRow from '$lib/components/ui/listRow.svelte';
     import PageTitle from '$lib/components/ui/pageTitle.svelte';
     import StatusBadge from '$lib/components/ui/statusBadge.svelte';
+    import TableHead from '$lib/components/ui/tableHead.svelte';
+    import PositionStats from '$lib/components/positionStats.svelte';
+    import SkillChips from '$lib/components/skillChips.svelte';
+    import SkillDetail from '$lib/components/skillDetail.svelte';
     import TeamStat from '$lib/components/teamStat.svelte';
     import { buttonClass } from '$lib/components/ui/buttonStyles';
 
@@ -34,68 +41,119 @@
     };
 
     let sheet = $derived(data.sheet);
+    let fixture = $derived(data.fixture);
     let league = $derived(page.params.league ?? '');
 
-    let selected = $state<Record<string, boolean>>({});
+    let overrides = $state<Record<string, boolean>>({});
+    let openSkill = $state<string | null>(null);
 
-    $effect(() => {
-        const squad = data.sheet?.squad ?? [];
-        if (Object.keys(selected).length) return;
-
+    let defaults = $derived.by(() => {
+        const submitted = new Set(fixture?.lineup ?? []);
         const next: Record<string, boolean> = {};
-        let picked = 0;
-        for (const player of squad) {
-            const take = player.selectable && picked < (data.sheet?.maxPlayers ?? 16);
+        let auto = 0;
+
+        for (const player of sheet?.squad ?? []) {
+            const take = submitted.size
+                ? submitted.has(player.uid)
+                : player.selectable && auto < (sheet?.maxPlayers ?? 16);
             next[player.uid] = take;
-            if (take) picked += 1;
+            if (take) auto += 1;
         }
-        selected = next;
+
+        return next;
     });
 
-    let count = $derived(Object.values(selected).filter(Boolean).length);
+    let selected = $derived({ ...defaults, ...overrides });
+
+    let picked = $derived(Object.keys(selected).filter(uid => selected[uid]));
+    let count = $derived(picked.length);
     let short = $derived(count < (sheet?.minPlayers ?? 11));
 
+    let submitBlocker = $derived.by(() => {
+        if (!fixture) return i18n.t('tSheetNeedsFixture');
+        if (fixture.locked) return i18n.t('tSheetLocked');
+        if (short || count > (sheet?.maxPlayers ?? 16)) return i18n.t('tSheetSquadSize');
+        return undefined;
+    });
+
+    let valueGap = $derived(fixture && sheet ? fixture.opponentValue - sheet.value : 0);
+
+    let squadColumns = $derived([
+        { label: '' },
+        { label: i18n.t('tColPlayer') },
+        { label: 'MA', align: 'center' as const },
+        { label: 'ST', align: 'center' as const },
+        { label: 'AG', align: 'center' as const },
+        { label: 'PA', align: 'center' as const },
+        { label: 'AV', align: 'center' as const },
+        { label: i18n.t('tSkills') },
+        { label: 'SPP', align: 'right' as const },
+        { label: i18n.t('tColStatus'), align: 'right' as const },
+    ]);
+
     const toggle = (uid: string) => {
-        selected = { ...selected, [uid]: !selected[uid] };
+        overrides = { ...overrides, [uid]: !selected[uid] };
     };
 </script>
 
 {#if !sheet}
     <div class="flex flex-col gap-5">
         <PageTitle title={i18n.t('tMatchSheet')} />
-        <Card padded={false} banner>
-            <EmptyState title={i18n.t('tNoTeamInLeague')}>
-                {#snippet actions()}
-                    <a
-                        href={resolve('/leagues/[league]/teams/new', { league })}
-                        class={buttonClass()}
-                    >{i18n.t('tCreateTeam')}</a>
-                {/snippet}
-            </EmptyState>
-        </Card>
+        <EmptyCard title={i18n.t('tNoTeamInLeague')}>
+            {#snippet actions()}
+                <a
+                    href={resolve('/leagues/[league]/teams/new', { league })}
+                    class={buttonClass()}
+                >{i18n.t('tCreateTeam')}</a>
+            {/snippet}
+        </EmptyCard>
     </div>
 {:else}
     <div class="flex flex-col gap-5">
-        {#if form?.message}
-            <p
-                class="rounded-control border border-hairline-strong bg-white/4 px-3 py-2
-                    text-body text-ink/80"
-                role="status"
-            >{form.message}</p>
-        {/if}
+        <FormMessage message={form?.message} />
 
         <Card padded={false} banner>
             <div class="flex flex-wrap items-center gap-5.5 px-5 py-5">
                 <div class="min-w-55 flex-1">
-                    <p class="kicker text-accent">{i18n.t('tNoFixtureYet')}</p>
+                    {#if fixture}
+                        <p class="kicker text-accent">
+                            {i18n.t('tNextFixture')} · {i18n.t('tRoundLabel', {
+                                n: fixture.round,
+                            })}{#if fixture.kickoffAt} · {i18n.formatDate(fixture.kickoffAt, {
+                                weekday: 'short',
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                            })}{/if}
+                        </p>
+                    {:else}
+                        <p class="kicker text-accent">{i18n.t('tNoFixtureYet')}</p>
+                    {/if}
+
                     <PageTitle title={i18n.t('tMatchSheet')} variant="banner" class="mt-2.25" />
-                    <p class="kicker mt-2.5">{sheet.teamName}</p>
+
+                    <p class="kicker mt-2.5">
+                        {sheet.teamName}{#if fixture} · {i18n.t(
+                            fixture.home ? 'tVersusHome' : 'tVersusAway',
+                            { team: fixture.opponentName },
+                        )} · {i18n.t('tTvPair', {
+                            own: i18n.formatGold(sheet.value),
+                            opponent: i18n.formatGold(fixture.opponentValue),
+                        })}{/if}
+                    </p>
                 </div>
 
                 <div class="flex flex-wrap gap-2">
                     <TeamStat value={i18n.formatGold(sheet.value)} label={i18n.t('tTeamValue')} />
                     <TeamStat value={i18n.formatGold(sheet.treasury)} label={i18n.t('tTreasury')} />
                     <TeamStat value={String(sheet.dedicatedFans)} label={i18n.t('tFans')} />
+                    {#if fixture}
+                        <TeamStat
+                            value={`${valueGap > 0 ? '+' : ''}${i18n.formatGold(valueGap)}`}
+                            label={i18n.t('tTvGap')}
+                        />
+                    {/if}
                 </div>
             </div>
         </Card>
@@ -111,71 +169,138 @@
                 </span>
             {/snippet}
 
+            <TableHead
+                columns={squadColumns}
+                py="py-2.75"
+                class="squad-grid hidden bg-white/1.5 lg:grid"
+            />
+
             {#each sheet.squad as player (player.uid)}
+                {@const taken = Boolean(selected[player.uid])}
                 <div
-                    class="flex flex-wrap items-center gap-3 border-b border-rule px-4 py-2.75
-                        sm:px-5 {player.status === 'ok' ? '' : 'bg-warn/4'}"
+                    class="border-b border-rule pb-2.5 transition-opacity
+                        {taken ? '' : 'opacity-45'} {player.status === 'ok' ? '' : 'injured-mark'}"
                 >
-                    <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={Boolean(selected[player.uid])}
-                        aria-label={player.name}
-                        disabled={!player.selectable}
-                        onclick={() => toggle(player.uid)}
-                        class="stat-figure flex size-5 flex-none items-center justify-center
-                            rounded-chip border text-pip font-bold transition-colors
-                            disabled:opacity-30 {selected[player.uid]
-                                ? 'border-accent bg-accent text-cream'
-                                : 'border-hairline-strong text-transparent hover:border-accent-edge'}"
-                    >✓</button>
+                    <div class="squad-grid items-center gap-2.5 px-4 pt-3 pb-2 sm:px-5">
+                        <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={taken}
+                            aria-label={player.name}
+                            disabled={!player.selectable}
+                            onclick={() => toggle(player.uid)}
+                            class="stat-figure flex size-5.5 flex-none items-center justify-center
+                                rounded-badge border text-pip font-bold transition-colors
+                                disabled:opacity-30 {taken
+                                    ? 'border-accent-edge bg-accent text-cream'
+                                    : 'border-hairline-strong text-transparent hover:border-accent-edge'}"
+                        >✓</button>
 
-                    <span class="stat-figure w-5 flex-none text-note text-ink-faint">
-                        {player.number}
-                    </span>
+                        <div class="min-w-0">
+                            <p class="truncate text-label font-semibold text-ink">
+                                <span class="stat-figure text-ink-faint">#{player.number}</span>
+                                {player.name}
+                            </p>
+                            <p class="mt-0.5 truncate text-note text-ink-faint">
+                                {player.position} · LV {player.level}<span
+                                    class="lg:hidden"
+                                > · {player.spp} SPP</span>
+                            </p>
+                        </div>
 
-                    <span class="min-w-40 shrink grow basis-45">
-                        <span class="block truncate text-label font-semibold text-ink">
-                            {player.name}
-                        </span>
-                        <span class="mt-0.5 block truncate text-note text-ink-faint">
-                            {player.position} · LV {player.level}
-                        </span>
-                    </span>
+                        <div class="hidden lg:contents">
+                            <PositionStats
+                                move={player.move}
+                                strength={player.strength}
+                                agility={player.agility}
+                                passing={player.passing}
+                                armour={player.armour}
+                            />
+                        </div>
 
-                    <span class="stat-figure hidden text-note text-ink/60 lg:block">
-                        {player.stats}
-                    </span>
+                        {#if player.skills.length}
+                            <div
+                                class="order-3 col-span-full mt-2 flex flex-wrap gap-1.5
+                                    lg:order-0 lg:col-span-1 lg:mt-0 lg:min-w-0"
+                            >
+                                <SkillChips
+                                    skills={player.skills}
+                                    prefix={player.uid}
+                                    bind:open={openSkill}
+                                    dense
+                                />
+                            </div>
+                        {:else}
+                            <div class="hidden lg:block"></div>
+                        {/if}
 
-                    <span class="hidden min-w-0 flex-1 truncate text-note text-ink-muted xl:block">
-                        {player.skills.join(', ')}
-                    </span>
+                        <span
+                            class="stat-figure hidden text-right text-note font-semibold text-accent
+                                lg:block"
+                        >{player.spp}</span>
 
-                    <span class="stat-figure hidden text-note font-semibold text-accent sm:block">
-                        {player.spp} SPP
-                    </span>
+                        <StatusBadge
+                            class="justify-self-end"
+                            label={i18n.t(STATUS[player.status].key)}
+                            tone={STATUS[player.status].tone}
+                        />
+                    </div>
 
-                    <StatusBadge
-                        label={i18n.t(STATUS[player.status].key)}
-                        tone={STATUS[player.status].tone}
-                    />
+                    <p
+                        class="stat-figure px-4 text-note text-ink-muted sm:px-5 lg:hidden"
+                    >{player.stats}</p>
+
+                    <div class="px-4 sm:px-5">
+                        <SkillDetail
+                            skills={player.skills}
+                            prefix={player.uid}
+                            open={openSkill}
+                            dense
+                        />
+                    </div>
                 </div>
             {:else}
                 <EmptyState title={i18n.t('tNoTeams')} />
             {/each}
 
-            <div class="flex flex-wrap items-center gap-2.25 px-4 py-3.75 sm:px-5">
-                <Button disabled title={i18n.t('tSheetNeedsFixture')}>
+            <form
+                method="POST"
+                action="?/submit"
+                use:enhance
+                class="flex flex-wrap items-center gap-2.25 px-4 py-3.75 sm:px-5"
+            >
+                {#if fixture}
+                    <input type="hidden" name="match" value={fixture.matchUid} />
+                    {#each picked as uid (uid)}
+                        <input type="hidden" name="player" value={uid} />
+                    {/each}
+                {/if}
+
+                <Button disabled={Boolean(submitBlocker)} title={submitBlocker}>
                     {i18n.t('tSubmitSheet')}
                 </Button>
+
                 <span class="text-note text-ink-faint">{i18n.t('tLocks')}</span>
-            </div>
+
+                {#if fixture?.lineup.length}
+                    <StatusBadge
+                        label={i18n.t('tSheetOnFile', { count: fixture.lineup.length })}
+                        tone="positive"
+                    />
+                {/if}
+            </form>
         </Card>
 
         <div class="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:items-start">
             <Card title={i18n.t('tLevelUps')} padded={false}>
+                {#snippet actions()}
+                    {#if sheet.levelUps.length}
+                        <StatusBadge label={String(sheet.levelUps.length)} tone="danger" />
+                    {/if}
+                {/snippet}
+
                 {#each sheet.levelUps as candidate (candidate.uid)}
-                    <div class="border-b border-rule px-4 py-3.5 sm:px-5">
+                    <ListRow py="py-3.5">
                         <div class="flex flex-wrap items-baseline gap-2.25">
                             <p class="text-label font-semibold text-ink">{candidate.name}</p>
                             <p class="text-note text-ink-faint">{candidate.position}</p>
@@ -186,7 +311,7 @@
                                 cost: candidate.nextCost,
                             })}
                         </p>
-                    </div>
+                    </ListRow>
                 {:else}
                     <EmptyState title={i18n.t('tNoLevelUps')} />
                 {/each}
@@ -234,6 +359,16 @@
                 </Card>
 
                 <Card title={i18n.t('tInducements')} padded={false}>
+                    {#snippet actions()}
+                        {#if valueGap > 0}
+                            <span class="stat-figure text-micro text-ink-muted">
+                                {i18n.t('tInducementsFromGap', {
+                                    value: i18n.formatGold(valueGap),
+                                })}
+                            </span>
+                        {/if}
+                    {/snippet}
+
                     <EmptyState title={i18n.t('tInducementsNote')} />
                 </Card>
             </div>

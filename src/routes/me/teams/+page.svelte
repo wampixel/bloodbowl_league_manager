@@ -4,7 +4,9 @@
 
     import { useI18n } from '$lib/i18n/context';
     import Card from '$lib/components/ui/card.svelte';
-    import EmptyState from '$lib/components/ui/emptyState.svelte';
+    import ChipButton from '$lib/components/ui/chipButton.svelte';
+    import EmptyCard from '$lib/components/ui/emptyCard.svelte';
+    import FormMessage from '$lib/components/ui/formMessage.svelte';
     import PageTitle from '$lib/components/ui/pageTitle.svelte';
     import StatusBadge from '$lib/components/ui/statusBadge.svelte';
     import TeamStat from '$lib/components/teamStat.svelte';
@@ -22,21 +24,21 @@
     const i18n = useI18n();
 
     let league = $derived(data.currentLeague?.uid ?? null);
+
+    let canCreateTeam = $derived(Boolean(league) && !data.teams.some(
+        team => team.leagueUid === league && team.status !== 'archived',
+    ));
     let arming = $state<string | null>(null);
     let menu = $state<string | null>(null);
 
     const rankLabel = (rank: number | null, total: number): string =>
         rank === null ? i18n.t('tPreSeason') : i18n.t('tRankOf', { rank, total });
-
-    const GHOST = 'flex-none rounded-badge border border-hairline-strong px-2.5 py-1.5 '
-      + 'text-micro font-semibold whitespace-nowrap text-ink-muted transition-colors '
-      + 'hover:border-accent-edge hover:text-accent-hover';
 </script>
 
 <div class="flex flex-col gap-5">
     <PageTitle title={i18n.t('myTeams')}>
         {#snippet actions()}
-            {#if league}
+            {#if league && canCreateTeam}
                 <a
                     href={resolve('/leagues/[league]/teams/new', { league })}
                     class={buttonClass()}
@@ -49,13 +51,7 @@
         {/snippet}
     </PageTitle>
 
-    {#if form?.message}
-        <p
-            class="rounded-control border border-hairline-strong bg-white/4 px-3 py-2
-                text-body text-ink/80"
-            role="status"
-        >{form.message}</p>
-    {/if}
+    <FormMessage message={form?.message} />
 
     {#if data.teams.length}
         <div class="grid grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] gap-3.5">
@@ -160,17 +156,13 @@
                                     }}
                                 >
                                     <input type="hidden" name="team" value={team.uid} />
-                                    <button
-                                        class="rounded-badge border border-accent-edge bg-accent-soft
-                                            px-2.5 py-1.5 text-micro font-semibold whitespace-nowrap
-                                            text-accent-hover transition-colors hover:bg-accent-soft/70"
-                                    >{i18n.t('tYesDelete')}</button>
+                                    <ChipButton type="submit" variant="accent">
+                                        {i18n.t('tYesDelete')}
+                                    </ChipButton>
                                 </form>
-                                <button
-                                    type="button"
-                                    onclick={() => (arming = null)}
-                                    class={GHOST}
-                                >{i18n.t('tCancel')}</button>
+                                <ChipButton onclick={() => (arming = null)}>
+                                    {i18n.t('tCancel')}
+                                </ChipButton>
                             {:else}
                                 <p class="min-w-0 truncate text-note whitespace-nowrap text-ink-faint">
                                     {i18n.t('tRosterOf', { roster: team.roster })}
@@ -182,8 +174,6 @@
             {/each}
         </div>
     {:else}
-        <Card padded={false} banner>
-            <EmptyState title={i18n.t('tNoTeams')} />
-        </Card>
+        <EmptyCard title={i18n.t('tNoTeams')} />
     {/if}
 </div>

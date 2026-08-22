@@ -3,12 +3,19 @@
     import { resolve } from '$app/paths';
 
     import { useI18n } from '$lib/i18n/context';
+    import Breadcrumb, { crumbClass } from '$lib/components/ui/breadcrumb.svelte';
     import Button from '$lib/components/ui/button.svelte';
+    import { chipClass } from '$lib/components/ui/chipStyles';
     import Card from '$lib/components/ui/card.svelte';
+    import ChipButton from '$lib/components/ui/chipButton.svelte';
     import Crest from '$lib/components/ui/crest.svelte';
+    import Disclosure from '$lib/components/ui/disclosure.svelte';
     import EmptyState from '$lib/components/ui/emptyState.svelte';
+    import FormMessage from '$lib/components/ui/formMessage.svelte';
+    import ListRow from '$lib/components/ui/listRow.svelte';
     import PageTitle from '$lib/components/ui/pageTitle.svelte';
     import StatTile from '$lib/components/ui/statTile.svelte';
+    import TableHead from '$lib/components/ui/tableHead.svelte';
     import TeamStat from '$lib/components/teamStat.svelte';
 
     import type { TranslationKey } from '$lib/i18n';
@@ -52,25 +59,30 @@
     const signed = (value: number): string => `${value > 0 ? '+' : ''}${value}`;
 
     const CELL = 'stat-figure text-right text-body';
+
+    let rosterColumns = $derived([
+        { label: '#' },
+        { label: i18n.t('tColPlayer') },
+        { label: i18n.t('tColPos') },
+        { label: i18n.t('tColGp'), align: 'right' as const },
+        { label: 'TD', align: 'right' as const },
+        { label: 'CAS', align: 'right' as const },
+        { label: 'COMP', align: 'right' as const },
+        { label: 'INT', align: 'right' as const },
+        { label: 'MVP', align: 'right' as const },
+        { label: 'SPP', align: 'right' as const },
+    ]);
 </script>
 
 <div class="flex flex-col gap-5">
-    {#if form?.message}
-        <p
-            class="rounded-control border border-hairline-strong bg-white/4 px-3 py-2
-                text-body text-ink/80"
-            role="status"
-        >{form.message}</p>
-    {/if}
+    <FormMessage message={form?.message} />
 
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2">
+    <Breadcrumb current={team.name}>
         <a
             href={resolve('/leagues/[league]/teams', { league: team.leagueUid })}
-            class="text-help font-semibold text-ink-muted transition-colors hover:text-accent"
+            class={crumbClass}
         >‹ {i18n.t('teamsTab')}</a>
-        <span class="stat-figure text-note text-ink/25">/</span>
-        <span class="text-help font-semibold text-ink/75">{team.name}</span>
-    </nav>
+    </Breadcrumb>
 
     <Card padded={false} banner>
         <div class="flex flex-wrap items-center gap-5 px-5 py-5.5">
@@ -134,45 +146,44 @@
     </div>
 
     <Card padded={false}>
-        <button
-            type="button"
-            aria-expanded={logOpen}
-            onclick={() => (logOpen = !logOpen)}
-            class="flex w-full items-center gap-2.5 border-b border-hairline px-4 py-3.5
-                text-left transition-colors hover:bg-white/3 sm:px-5"
+        <Disclosure
+            open={logOpen}
+            onToggle={() => (logOpen = !logOpen)}
+            py="py-3.5"
+            class="border-b border-hairline"
         >
             <span class="text-panel font-semibold text-ink">{i18n.t('gameLog')}</span>
             <span class="text-note text-ink-faint">
                 {i18n.t('tMatchCount', { count: page.log.length })}
             </span>
-            <span class="stat-figure ml-auto text-kicker text-ink-muted">
-                {logOpen ? '▴' : '▾'}
-            </span>
-        </button>
 
-        {#if logOpen}
-            {#each page.log as entry (entry.uid)}
-                <div
-                    class="grid grid-cols-[2.75rem_0.5rem_minmax(0,1fr)_4.5rem_4rem] items-center
-                        gap-2.5 border-b border-rule px-4 py-2.75 sm:px-5"
-                >
-                    <span class="stat-figure text-micro text-ink-faint">
-                        {entry.round ? `R${entry.round}` : '—'}
-                    </span>
-                    <span class="size-2 rounded-pill {OUTCOME_DOT[entry.outcome]}"></span>
-                    <a
-                        href={resolve('/teams/[id]', { id: entry.opponentUid })}
-                        class="truncate text-label text-ink transition-colors hover:text-accent"
-                    >{entry.opponent}</a>
-                    <span class="stat-figure text-center text-label font-semibold">{entry.score}</span>
-                    <span class="stat-figure text-right text-micro text-warn">
-                        {entry.casualties} {i18n.t('tColCas')}
-                    </span>
-                </div>
-            {:else}
-                <EmptyState title={i18n.t('tNoFixtures')} />
-            {/each}
-        {/if}
+            {#snippet panel()}
+                {#each page.log as entry (entry.uid)}
+                    <ListRow
+                        py="py-2.75"
+                        class="grid grid-cols-[2.75rem_0.5rem_minmax(0,1fr)_4.5rem_4rem]
+                            items-center gap-2.5"
+                    >
+                        <span class="stat-figure text-micro text-ink-faint">
+                            {entry.round ? `R${entry.round}` : '—'}
+                        </span>
+                        <span class="size-2 rounded-pill {OUTCOME_DOT[entry.outcome]}"></span>
+                        <a
+                            href={resolve('/teams/[id]', { id: entry.opponentUid })}
+                            class="truncate text-label text-ink transition-colors hover:text-accent"
+                        >{entry.opponent}</a>
+                        <span
+                            class="stat-figure text-center text-label font-semibold"
+                        >{entry.score}</span>
+                        <span class="stat-figure text-right text-micro text-warn">
+                            {entry.casualties} {i18n.t('tColCas')}
+                        </span>
+                    </ListRow>
+                {:else}
+                    <EmptyState title={i18n.t('tNoFixtures')} />
+                {/each}
+            {/snippet}
+        </Disclosure>
     </Card>
 
     <Card title={i18n.t('friendlies')} padded={false}>
@@ -181,20 +192,16 @@
             {#if data.canRecordFriendly}
                 <a
                     href={resolve('/me/friendlies/new')}
-                    class="rounded-control border border-accent-edge bg-accent-soft px-2.75 py-1.75
-                        text-note font-semibold text-accent transition-colors hover:bg-accent-soft/70"
+                    class={chipClass('accent')}
                 >+ {i18n.t('recordFriendly')}</a>
             {/if}
         {/snippet}
 
         {#each page.friendlies as friendly (friendly.uid)}
-            <div
-                class="grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3 border-b
-                    border-rule px-4 py-3 sm:px-5"
-            >
+            <ListRow class="grid grid-cols-[minmax(0,1fr)_4.5rem] items-center gap-3">
                 <span class="truncate text-label text-ink">{friendly.opponent}</span>
                 <span class="stat-figure text-center text-label font-semibold">{friendly.score}</span>
-            </div>
+            </ListRow>
         {:else}
             <EmptyState title={i18n.t('tNoFriendly')} />
         {/each}
@@ -206,13 +213,9 @@
                 {data.rosterVisible ? i18n.t('tRosterNote') : i18n.t('tRosterHidden')}
             </span>
             {#if data.isOwner && page.roster.length}
-                <button
-                    type="button"
-                    onclick={() => (naming = !naming)}
-                    class="flex-none rounded-badge border border-hairline-strong px-2.5 py-1.5
-                        text-micro font-semibold whitespace-nowrap text-ink-muted transition-colors
-                        hover:border-accent-edge hover:text-accent"
-                >{naming ? i18n.t('tCancel') : i18n.t('tNamePlayers')}</button>
+                <ChipButton onclick={() => (naming = !naming)}>
+                    {naming ? i18n.t('tCancel') : i18n.t('tNamePlayers')}
+                </ChipButton>
             {/if}
         {/snippet}
 
@@ -227,27 +230,10 @@
                 class="overflow-x-auto"
             >
                 <div class="min-w-3xl">
-                    <div
-                        class="roster-grid gap-2.5 border-b border-hairline bg-white/1.5
-                            px-4 py-2.5 sm:px-5"
-                    >
-                        <div class="kicker">#</div>
-                        <div class="kicker">{i18n.t('tColPlayer')}</div>
-                        <div class="kicker">{i18n.t('tColPos')}</div>
-                        <div class="kicker text-right">{i18n.t('tColGp')}</div>
-                        <div class="kicker text-right">TD</div>
-                        <div class="kicker text-right">CAS</div>
-                        <div class="kicker text-right">COMP</div>
-                        <div class="kicker text-right">INT</div>
-                        <div class="kicker text-right">MVP</div>
-                        <div class="kicker text-right">SPP</div>
-                    </div>
+                    <TableHead class="roster-grid bg-white/1.5" columns={rosterColumns} />
 
                     {#each page.roster as line (line.uid)}
-                        <div
-                            class="roster-grid items-center gap-2.5 border-b border-rule
-                                px-4 py-2.5 sm:px-5"
-                        >
+                        <ListRow py="py-2.5" class="roster-grid items-center gap-2.5">
                             <span class="stat-figure text-note text-ink-faint">{line.number}</span>
                             {#if naming}
                                 <input
@@ -272,7 +258,7 @@
                             <span class="{CELL} text-ink/65">{line.interceptions}</span>
                             <span class="{CELL} text-ink/65">{line.mvp}</span>
                             <span class="{CELL} font-bold text-accent">{line.spp}</span>
-                        </div>
+                        </ListRow>
                     {/each}
 
                     {#if naming}

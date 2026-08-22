@@ -1,15 +1,14 @@
-import { and, eq } from 'drizzle-orm';
-
 import { fail } from '@sveltejs/kit';
 
 import { translate } from '$lib/i18n';
-import { db } from '$lib/server/db';
-import { teamTable } from '$lib/server/db/schema';
 import { hirePlayer, matchSheet } from '$lib/server/db/query/matchSheet';
+import { nextFixture, submitLineup } from '$lib/server/db/query/match';
+import { ownedTeamInLeague } from '$lib/server/db/query/team';
 import { requireLeagueMember, requireUser } from '$lib/server/guards';
 
 import type { Actions, PageServerLoad } from './$types';
 import type { HireResult } from '$lib/server/db/query/matchSheet';
+import type { LineupError } from '$lib/server/db/query/match';
 import type { TranslationKey } from '$lib/i18n';
 
 const HIRE_ERRORS: Record<NonNullable<HireResult['reason']>, TranslationKey> = {
@@ -19,24 +18,26 @@ const HIRE_ERRORS: Record<NonNullable<HireResult['reason']>, TranslationKey> = {
     unknown_position: 'tHireUnknown',
 };
 
-const myTeamOf = async (leagueUid: string, userUid: string): Promise<string | null> => {
-    const [team] = await db
-        .select({ uid: teamTable.uid })
-        .from(teamTable)
-        .where(and(eq(teamTable.league, leagueUid), eq(teamTable.owner, userUid)))
-        .limit(1);
-
-    return team?.uid ?? null;
+const LINEUP_ERRORS: Record<LineupError, TranslationKey> = {
+    not_playing: 'tSheetNotPlaying',
+    locked: 'tSheetLocked',
+    squad_size: 'tSheetSquadSize',
+    unavailable_player: 'tSheetUnavailable',
 };
 
 export const load: PageServerLoad = async ({ params, locals }) => {
     const user = requireUser(locals);
     await requireLeagueMember(params.league, locals);
 
-    const teamUid = await myTeamOf(params.league, user.uid);
-    const sheet = teamUid ? await matchSheet(teamUid, locals.locale) : null;
+    const teamUid = await ownedTeamInLeague(params.league, user.uid);
+    if (!teamUid) return { sheet: null, fixture: null };
 
-    return { teamUid, sheet };
+    const [sheet, fixture] = await Promise.all([
+        matchSheet(teamUid, locals.locale),
+        nextFixture(teamUid),
+    ]);
+
+    return { sheet, fixture };
 };
 
 export const actions: Actions = {
@@ -44,7 +45,7 @@ export const actions: Actions = {
         const user = requireUser(locals);
         await requireLeagueMember(params.league, locals);
 
-        const teamUid = await myTeamOf(params.league, user.uid);
+        const teamUid = await ownedTeamInLeague(params.league, user.uid);
         if (!teamUid)
             return fail(404, { message: translate(locals.locale, 'tNoTeamInLeague') });
 
@@ -60,5 +61,39 @@ export const actions: Actions = {
             });
 
         return { message: translate(locals.locale, 'tHired', { position: label }) };
+    },
+
+    submit: async ({ params, request, locals }) => {
+        const user = requireUser(locals);
+        await requireLeagueMember(params.league, locals);
+
+        const teamUid = await ownedTeamInLeague(params.league, user.uid);
+        if (!teamUid)
+            return fail(404, { message: translate(locals.locale, 'tNoTeamInLeague') });
+
+        const form = await request.formData();
+        const match = String(form.get('match') ?? '');
+        const players = form.getAll('player').map(String);
+
+        const result = await submitLineup(
+            match,
+            teamUid,
+            user.uid,
+            players,
+            notice => translate(locals.locale, 'tAuditSheet', {
+                actor: user.username,
+                round: notice.round,
+                count: notice.count,
+            }),
+        );
+
+        if (result.error)
+            return fail(400, {
+                message: translate(locals.locale, LINEUP_ERRORS[result.error]),
+            });
+
+        return {
+            message: translate(locals.locale, 'tSheetSubmitted', { count: result.submitted }),
+        };
     },
 };

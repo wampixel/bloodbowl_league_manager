@@ -1,23 +1,76 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 
 import { db } from '../index';
 import {
     approvalTable,
     auditEntryTable,
+    keywordTable,
+    playerTable,
     rosterTable,
+    skillTable,
+    teamPlayerSkillTable,
     teamPlayerTable,
     teamTable,
     userTable,
 } from '../schema';
-import { teamValues } from './team';
-import { rosterLabel } from '$lib/server/rules/labels';
+import { listPendingTeamsByLeague, teamValues } from './team';
+import { positionLabel, rosterLabel, ruleDescription, skillLabel } from '$lib/server/rules/labels';
+import {
+    APOTHECARY_COST,
+    ASSISTANT_COACH_COST,
+    CHEERLEADER_COST,
+    DEDICATED_FANS_COST,
+    DEDICATED_FANS_START,
+    STARTING_TREASURY,
+} from '$lib/server/rules/bb2025';
 
 import type { Approval } from '../schema';
+import type { TeamCard } from './team';
 import type { Locale } from '$lib/i18n';
+import type { PositionSkill } from '$lib/types/league';
 
 export interface ApprovalDetail {
     key: string
     value: string
+}
+
+export interface ApprovalPlayer {
+    uid: string
+    number: number
+    name: string
+    position: string
+    move: number
+    strength: number
+    agility: number
+    passing: number
+    armour: number
+    skills: PositionSkill[]
+    cost: number
+}
+
+export type StaffKey
+    = | 'rerolls'
+      | 'apothecary'
+      | 'cheerleaders'
+      | 'assistantCoaches'
+      | 'dedicatedFans';
+
+export interface ApprovalStaffLine {
+    key: StaffKey
+    count: number
+    unit: number
+    cost: number
+}
+
+export interface ApprovalSheet {
+    players: ApprovalPlayer[]
+    staff: ApprovalStaffLine[]
+    squadCost: number
+    staffCost: number
+    spent: number
+    budget: number
+    treasury: number
+    teamValue: number
 }
 
 export interface ApprovalItem {
@@ -28,6 +81,20 @@ export interface ApprovalItem {
     submittedBy: string
     createdAt: string
     details: ApprovalDetail[]
+    team: string | null
+}
+
+export interface TeamReview {
+    teamUid: string
+    name: string
+    coachName: string
+    ownerName: string
+    roster: string
+    status: string
+    approvalUid: string | null
+    submittedBy: string | null
+    submittedAt: string | null
+    sheet: ApprovalSheet
 }
 
 export interface AdminStats {
@@ -57,6 +124,11 @@ interface LeagueTeamRow {
     coachName: string
     treasury: number
     rerolls: number
+    apothecary: boolean
+    assistantCoaches: number
+    cheerleaders: number
+    dedicatedFans: number
+    rerollCost: number
     rosterCode: string
     players: number
     ownerName: string
@@ -71,6 +143,11 @@ const leagueTeams = (leagueUid: string) => db
         coachName: teamTable.coach_name,
         treasury: teamTable.treasury,
         rerolls: teamTable.rerolls,
+        apothecary: teamTable.apothecary,
+        assistantCoaches: teamTable.assistant_coaches,
+        cheerleaders: teamTable.cheerleaders,
+        dedicatedFans: teamTable.dedicated_fans,
+        rerollCost: rosterTable.reroll_cost,
         rosterCode: rosterTable.code,
         ownerName: userTable.username,
         players: sql<number>`(
@@ -82,6 +159,201 @@ const leagueTeams = (leagueUid: string) => db
     .innerJoin(rosterTable, eq(teamTable.roster, rosterTable.uid))
     .innerJoin(userTable, eq(teamTable.owner, userTable.uid))
     .where(eq(teamTable.league, leagueUid));
+
+const staffLines = (team: LeagueTeamRow): ApprovalStaffLine[] => {
+    const extraFans = Math.max(0, team.dedicatedFans - DEDICATED_FANS_START);
+
+    return [
+        {
+            key: 'rerolls',
+            count: team.rerolls,
+            unit: team.rerollCost,
+            cost: team.rerolls * team.rerollCost,
+        },
+        {
+            key: 'apothecary',
+            count: team.apothecary ? 1 : 0,
+            unit: APOTHECARY_COST,
+            cost: team.apothecary ? APOTHECARY_COST : 0,
+        },
+        {
+            key: 'cheerleaders',
+            count: team.cheerleaders,
+            unit: CHEERLEADER_COST,
+            cost: team.cheerleaders * CHEERLEADER_COST,
+        },
+        {
+            key: 'assistantCoaches',
+            count: team.assistantCoaches,
+            unit: ASSISTANT_COACH_COST,
+            cost: team.assistantCoaches * ASSISTANT_COACH_COST,
+        },
+        {
+            key: 'dedicatedFans',
+            count: team.dedicatedFans,
+            unit: DEDICATED_FANS_COST,
+            cost: extraFans * DEDICATED_FANS_COST,
+        },
+    ];
+};
+
+const approvalSheet = async (
+    team: LeagueTeamRow,
+    value: number,
+    locale: Locale,
+): Promise<ApprovalSheet> => {
+    const uids = [team.uid];
+
+    const [players, skills] = await Promise.all([
+        db
+            .select({
+                uid: teamPlayerTable.uid,
+                team: teamPlayerTable.team,
+                number: teamPlayerTable.number,
+                name: teamPlayerTable.name,
+                positionCode: playerTable.code,
+                cost: playerTable.cost,
+                move: playerTable.move,
+                strength: playerTable.strength,
+                agility: playerTable.agility,
+                passing: playerTable.passing,
+                armour: playerTable.armour,
+            })
+            .from(teamPlayerTable)
+            .innerJoin(playerTable, eq(teamPlayerTable.position, playerTable.uid))
+            .where(inArray(teamPlayerTable.team, uids))
+            .orderBy(asc(teamPlayerTable.number)),
+        db
+            .select({
+                player: teamPlayerSkillTable.team_player,
+                code: skillTable.code,
+                threshold: teamPlayerSkillTable.threshold,
+                keyword: keywordTable.code,
+            })
+            .from(teamPlayerSkillTable)
+            .innerJoin(skillTable, eq(teamPlayerSkillTable.skill, skillTable.uid))
+            .innerJoin(teamPlayerTable, eq(teamPlayerSkillTable.team_player, teamPlayerTable.uid))
+            .leftJoin(keywordTable, eq(teamPlayerSkillTable.keyword, keywordTable.uid))
+            .where(inArray(teamPlayerTable.team, uids)),
+    ]);
+
+    const skillsByPlayer = new Map<string, PositionSkill[]>();
+    for (const row of skills)
+        skillsByPlayer.set(row.player, [...(skillsByPlayer.get(row.player) ?? []), {
+            code: row.code,
+            label: skillLabel(locale, row.code, {
+                threshold: row.threshold,
+                keyword: row.keyword,
+            }),
+            description: ruleDescription(locale, row.code),
+        }]);
+
+    const squad: ApprovalPlayer[] = players.map(player => ({
+        uid: player.uid,
+        number: player.number,
+        name: player.name || `#${player.number}`,
+        position: positionLabel(locale, player.positionCode),
+        move: player.move,
+        strength: player.strength,
+        agility: player.agility,
+        passing: player.passing,
+        armour: player.armour,
+        skills: skillsByPlayer.get(player.uid) ?? [],
+        cost: player.cost,
+    }));
+
+    const staff = staffLines(team);
+    const squadCost = squad.reduce((total, player) => total + player.cost, 0);
+    const staffTotal = staff.reduce((total, line) => total + line.cost, 0);
+
+    return {
+        players: squad,
+        staff,
+        squadCost,
+        staffCost: staffTotal,
+        spent: squadCost + staffTotal,
+        budget: STARTING_TREASURY,
+        treasury: team.treasury,
+        teamValue: value,
+    };
+};
+
+export interface PendingTeamCard extends TeamCard {
+    approvalUid: string
+}
+
+export const pendingTeamCards = async (
+    leagueUid: string,
+    locale: Locale,
+): Promise<PendingTeamCard[]> => {
+    const [teams, approvals] = await Promise.all([
+        listPendingTeamsByLeague(leagueUid, locale),
+        db
+            .select({ uid: approvalTable.uid, payload: approvalTable.payload })
+            .from(approvalTable)
+            .where(and(
+                eq(approvalTable.league, leagueUid),
+                eq(approvalTable.type, 'roster'),
+                eq(approvalTable.status, 'pending'),
+            )),
+    ]);
+
+    const byTeam = new Map<string, string>();
+    for (const approval of approvals) {
+        const team = teamOf(approval);
+        if (team) byTeam.set(team, approval.uid);
+    }
+
+    return teams.map(team => ({
+        ...team,
+        approvalUid: byTeam.get(team.uid) ?? `${TEAM_APPROVAL_PREFIX}${team.uid}`,
+    }));
+};
+
+export const teamReview = async (
+    leagueUid: string,
+    teamUid: string,
+    locale: Locale,
+): Promise<TeamReview | null> => {
+    const teams = await leagueTeams(leagueUid);
+    const team = teams.find(row => row.uid === teamUid);
+    if (!team) return null;
+
+    const [approvals, values] = await Promise.all([
+        db
+            .select({
+                uid: approvalTable.uid,
+                payload: approvalTable.payload,
+                createdAt: approvalTable.created_at,
+                submittedBy: userTable.username,
+            })
+            .from(approvalTable)
+            .innerJoin(userTable, eq(approvalTable.submitted_by, userTable.uid))
+            .where(and(
+                eq(approvalTable.league, leagueUid),
+                eq(approvalTable.type, 'roster'),
+                eq(approvalTable.status, 'pending'),
+            ))
+            .orderBy(desc(approvalTable.created_at)),
+        teamValues([teamUid]),
+    ]);
+
+    const approval = approvals.find(row => teamOf(row) === teamUid) ?? null;
+    const orphan = !approval && team.status === 'pending';
+
+    return {
+        teamUid: team.uid,
+        name: team.name,
+        coachName: team.coachName,
+        ownerName: team.ownerName,
+        roster: rosterLabel(locale, team.rosterCode),
+        status: team.status,
+        approvalUid: approval?.uid ?? (orphan ? `${TEAM_APPROVAL_PREFIX}${team.uid}` : null),
+        submittedBy: approval?.submittedBy ?? (orphan ? team.ownerName : null),
+        submittedAt: approval?.createdAt.toISOString() ?? null,
+        sheet: await approvalSheet(team, values.get(teamUid) ?? 0, locale),
+    };
+};
 
 export const pendingTeamsWithoutApproval = async (leagueUid: string): Promise<string[]> => {
     const [teams, approvals] = await Promise.all([
@@ -153,15 +425,20 @@ export const listPendingApprovals = async (
         return details;
     };
 
-    const fromApprovals: ApprovalItem[] = rows.map(row => ({
-        uid: row.uid,
-        type: row.type,
-        title: row.title,
-        summary: row.summary,
-        submittedBy: row.submittedBy,
-        createdAt: row.createdAt.toISOString(),
-        details: detailsFor(byTeam.get(teamOf(row) ?? ''), row.submittedBy),
-    }));
+    const fromApprovals: ApprovalItem[] = rows.map((row) => {
+        const team = byTeam.get(teamOf(row) ?? '');
+
+        return {
+            uid: row.uid,
+            type: row.type,
+            title: row.title,
+            summary: row.summary,
+            submittedBy: row.submittedBy,
+            createdAt: row.createdAt.toISOString(),
+            details: detailsFor(team, row.submittedBy),
+            team: row.type === 'roster' ? team?.uid ?? null : null,
+        };
+    });
 
     const fromTeams: ApprovalItem[] = orphans
         .map(uid => byTeam.get(uid))
@@ -174,6 +451,7 @@ export const listPendingApprovals = async (
             submittedBy: team.ownerName,
             createdAt: new Date().toISOString(),
             details: detailsFor(team, team.ownerName),
+            team: team.uid,
         }));
 
     return [...fromApprovals, ...fromTeams];

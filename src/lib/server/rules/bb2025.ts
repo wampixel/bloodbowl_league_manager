@@ -190,6 +190,14 @@ export interface SquadEntry {
     max: number
 }
 
+export interface PlayerCondition {
+    dead: boolean
+    missingNextGame: boolean
+}
+
+export const canBeFielded = (player: PlayerCondition): boolean =>
+    !player.dead && !player.missingNextGame;
+
 export type TeamBuildError
     = | 'position_limit'
       | 'squad_size'

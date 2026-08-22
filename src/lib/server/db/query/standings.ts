@@ -11,6 +11,7 @@ import {
     teamTable,
 } from '../schema';
 import { positionLabel, rosterLabel } from '$lib/server/rules/labels';
+import { PLAYOFF_SEEDS } from '$lib/server/rules/fixtures';
 import { rankTeams, tallyRecord } from '$lib/server/rules/table';
 
 import type { AnyColumn } from 'drizzle-orm';
@@ -18,7 +19,7 @@ import type { MatchLine, TeamRecord } from '$lib/server/rules/table';
 import type { Locale } from '$lib/i18n';
 import type { DivisionSummary } from '$lib/types/league';
 
-export const PLAYOFF_PLACES = 4;
+export { PLAYOFF_SEEDS as PLAYOFF_PLACES } from '$lib/server/rules/fixtures';
 
 export interface LeagueTable {
     records: Map<string, TeamRecord>
@@ -155,7 +156,7 @@ export const leagueStandings = async (
                 divisionUid: team.divisionUid,
                 divisionName: team.divisionName,
                 rank,
-                qualified: rank > 0 && rank <= PLAYOFF_PLACES,
+                qualified: rank > 0 && rank <= PLAYOFF_SEEDS,
                 record: record ?? tallyRecord([]),
             };
         })

@@ -2,8 +2,15 @@
     import { resolve } from '$app/paths';
 
     import { useI18n } from '$lib/i18n/context';
+    import Breadcrumb, { crumbClass } from '$lib/components/ui/breadcrumb.svelte';
     import Card from '$lib/components/ui/card.svelte';
+    import Disclosure from '$lib/components/ui/disclosure.svelte';
+    import ListRow from '$lib/components/ui/listRow.svelte';
     import PageTitle from '$lib/components/ui/pageTitle.svelte';
+    import TableHead from '$lib/components/ui/tableHead.svelte';
+    import PositionStats from '$lib/components/positionStats.svelte';
+    import SkillChips from '$lib/components/skillChips.svelte';
+    import SkillDetail from '$lib/components/skillDetail.svelte';
 
     import type { PageData } from './$types';
 
@@ -44,9 +51,15 @@
         },
     ]);
 
-    const toggleSkill = (key: string) => {
-        openSkill = openSkill === key ? null : key;
-    };
+    let columns = $derived([
+        { label: i18n.t('tColPos') },
+        { label: 'MA', align: 'center' as const },
+        { label: 'ST', align: 'center' as const },
+        { label: 'AG', align: 'center' as const },
+        { label: 'PA', align: 'center' as const },
+        { label: 'AV', align: 'center' as const },
+        { label: i18n.t('tCost'), align: 'right' as const },
+    ]);
 
     const access = (position: { primary: string | null, secondary: string | null }): string => {
         const parts: string[] = [];
@@ -57,14 +70,9 @@
 </script>
 
 <div class="flex flex-col gap-5">
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2">
-        <a
-            href={resolve('/me/teams')}
-            class="text-help font-semibold text-ink-muted transition-colors hover:text-accent"
-        >‹ {i18n.t('myTeams')}</a>
-        <span class="stat-figure text-note text-ink/25">/</span>
-        <span class="text-help font-semibold text-ink/75">{roster.label}</span>
-    </nav>
+    <Breadcrumb current={roster.label}>
+        <a href={resolve('/me/teams')} class={crumbClass}>‹ {i18n.t('myTeams')}</a>
+    </Breadcrumb>
 
     <PageTitle
         title={roster.label}
@@ -74,20 +82,10 @@
     />
 
     <Card padded={false}>
-        <div
-            class="roster-reference-grid gap-2.5 border-b border-hairline px-4 py-3 sm:px-5"
-        >
-            <div class="kicker">{i18n.t('tColPos')}</div>
-            <div class="kicker text-center">MA</div>
-            <div class="kicker text-center">ST</div>
-            <div class="kicker text-center">AG</div>
-            <div class="kicker text-center">PA</div>
-            <div class="kicker text-center">AV</div>
-            <div class="kicker text-right">{i18n.t('tCost')}</div>
-        </div>
+        <TableHead {columns} py="py-3" class="roster-reference-grid" />
 
         {#each roster.positions as position (position.uid)}
-            <div class="border-b border-rule px-4 py-3.25 sm:px-5">
+            <ListRow py="py-3.25">
                 <div class="roster-reference-grid items-center gap-2.5">
                     <div class="min-w-0">
                         <p class="text-label text-ink">{position.label}</p>
@@ -95,11 +93,13 @@
                             {i18n.t('tMaxOfPosition', { max: position.max })}
                         </p>
                     </div>
-                    <div class="stat-figure text-center text-label font-semibold">{position.move}</div>
-                    <div class="stat-figure text-center text-label font-semibold">{position.strength}</div>
-                    <div class="stat-figure text-center text-label font-semibold">{position.agility}+</div>
-                    <div class="stat-figure text-center text-label font-semibold">{position.passing}+</div>
-                    <div class="stat-figure text-center text-label font-semibold">{position.armour}+</div>
+                    <PositionStats
+                        move={position.move}
+                        strength={position.strength}
+                        agility={position.agility}
+                        passing={position.passing}
+                        armour={position.armour}
+                    />
                     <div class="stat-figure text-right text-label font-semibold text-ink/80">
                         {i18n.formatGold(position.cost)}
                     </div>
@@ -107,59 +107,42 @@
 
                 {#if position.skills.length}
                     <div class="mt-2.25 flex flex-wrap gap-1.5">
-                        {#each position.skills as skill (skill.code)}
-                            {@const key = `${position.uid}:${skill.code}`}
-                            <button
-                                type="button"
-                                aria-expanded={openSkill === key}
-                                onclick={() => toggleSkill(key)}
-                                class="rounded-badge border px-2.25 py-1.25 text-micro font-semibold
-                                    transition-colors {openSkill === key
-                                        ? 'border-accent-edge bg-accent-soft text-accent'
-                                        : 'border-hairline-strong text-ink-muted hover:border-accent-edge hover:text-ink'}"
-                            >{skill.label}</button>
-                        {/each}
+                        <SkillChips
+                            skills={position.skills}
+                            prefix={position.uid}
+                            bind:open={openSkill}
+                        />
                     </div>
                 {/if}
 
-                {#each position.skills.filter(skill => openSkill === `${position.uid}:${skill.code}`) as skill (skill.code)}
-                    <div class="mt-2.25 rounded-r-tile border-l-2 border-accent bg-white/3 px-3 py-2.5">
-                        <p class="text-note font-semibold text-ink">{skill.label}</p>
-                        <p class="mt-1 text-note leading-relaxed text-ink-muted">
-                            {skill.description ?? i18n.t('tNoDescription')}
-                        </p>
-                    </div>
-                {/each}
+                <SkillDetail skills={position.skills} prefix={position.uid} open={openSkill} />
 
                 {#if access(position)}
                     <p class="mt-2 text-micro text-ink-faint">
                         {i18n.t('tSkillAccess')} · {access(position)}
                     </p>
                 {/if}
-            </div>
+            </ListRow>
         {/each}
     </Card>
 
     <Card title={i18n.t('tTeamRules')} padded={false}>
         {#each rules as rule (rule.key)}
             <div class="border-b border-rule last:border-b-0">
-                <button
-                    type="button"
-                    aria-expanded={openRule === rule.key}
-                    onclick={() => (openRule = openRule === rule.key ? null : rule.key)}
-                    class="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors
-                        hover:bg-white/2 sm:px-5"
+                <Disclosure
+                    open={openRule === rule.key}
+                    onToggle={() => (openRule = openRule === rule.key ? null : rule.key)}
+                    py="py-3.5"
+                    class=""
                 >
                     <span class="text-label font-semibold text-ink">{rule.title}</span>
-                    <span class="stat-figure ml-auto text-note text-ink-muted">
-                        {openRule === rule.key ? '▴' : '▾'}
-                    </span>
-                </button>
-                {#if openRule === rule.key}
-                    <p class="px-4 pb-3.5 text-note leading-relaxed text-ink-muted sm:px-5">
-                        {rule.body}
-                    </p>
-                {/if}
+
+                    {#snippet panel()}
+                        <p class="px-4 pb-3.5 text-note leading-relaxed text-ink-muted sm:px-5">
+                            {rule.body}
+                        </p>
+                    {/snippet}
+                </Disclosure>
             </div>
         {/each}
     </Card>
