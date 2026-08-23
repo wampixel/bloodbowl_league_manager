@@ -7,6 +7,12 @@ export default defineConfig({
     plugins: [tailwindcss(), sveltekit()],
     test: {
         expect: { requireAssertions: true },
+        coverage: {
+            provider: 'v8',
+            reporter: ['text-summary', 'lcov'],
+            include: ['src/**/*.{ts,svelte}'],
+            exclude: ['src/**/*.{test,spec}.{js,ts}', 'src/**/*.d.ts'],
+        },
         projects: [
             {
                 extends: './vite.config.ts',

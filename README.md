@@ -1,5 +1,8 @@
 # BLoodbowl League manager
 
+[![CI](https://github.com/wampixel/bloodbowl_league_manager/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wampixel/bloodbowl_league_manager/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/wampixel/bloodbowl_league_manager/branch/main/graph/badge.svg)](https://codecov.io/gh/wampixel/bloodbowl_league_manager)
+
 This webapp can be used to manage your bloobbowl league. With this webapp, you can:
 
 - Create your own roster

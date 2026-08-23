@@ -13,7 +13,8 @@ La DB doit tourner pour `dev`, `build` et tout ce qui touche `$lib/server/db` : 
 |---|---|
 | Types + Svelte | `npm run check 2>&1 \| tail -25` |
 | Lint | `npm run lint 2>&1 \| tail -30` (`npx eslint . --fix` pour le style) |
-| Tests unitaires | `npm run test:unit -- --run 2>&1 \| tail -20` (~4 s, 48 tests) |
+| Tests unitaires | `npm run test:unit -- --run 2>&1 \| tail -20` |
+| Coverage | `npm run test:coverage 2>&1 \| tail -20` |
 | DB up / reset | `npm run db:start` · `npm run db:reset` |
 | Migration | modifier `schema/` → `npm run db:generate` → `npm run db:migrate` |
 | Seed (idempotent) | `npm run db:seed` |
@@ -64,4 +65,6 @@ Flux type : `+page.server.ts` → guard → fonction de `db/query/` → DTO → 
 - `drizzle.config.ts` charge `.env` lui-même ; `db/index.ts` passe par `$env/dynamic/private`.
 - Le seed n'est jamais automatique. Après un `db:reset`, penser à `db:seed`.
 - Les tests de `rules/` sont purs (aucune DB). Garder cette propriété : la logique de règle testable sans Postgres.
+- `.github/workflows/ci.yml` tourne sans Postgres : lint, `check` et les tests unitaires n'ouvrent aucune connexion. Le jour où un test touchera `db/query/`, il faudra ajouter un service container. L'upload Codecov exige le secret `CODECOV_TOKEN` sur le repo.
+- `vite.config.ts` déclare deux projets Vitest. Le projet `server` tourne. Le projet `client` (navigateur, `vitest-browser-svelte`) ne contient encore aucun `*.svelte.spec.ts`, et Chromium n'est pas installé : `npx playwright install chromium` est un prérequis avant d'écrire le premier test de composant.
 - `svelte/no-navigation-without-resolve` interdit `<a href={prop}>` dans un composant : le linter ne voit pas le `resolve()` du parent. Les `<a>` restent donc dans les pages et le style vient d'une fonction partagée (`buttonStyles.ts`, `chipStyles.ts`, `crumbClass` exporté par `breadcrumb.svelte`).

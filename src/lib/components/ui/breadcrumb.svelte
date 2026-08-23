@@ -4,6 +4,8 @@
 </script>
 
 <script lang="ts">
+    import { useI18n } from '$lib/i18n/context';
+
     import type { Snippet } from 'svelte';
 
     interface Props {
@@ -12,9 +14,11 @@
     }
 
     let { current, children }: Props = $props();
+
+    const i18n = useI18n();
 </script>
 
-<nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2">
+<nav aria-label={i18n.t('breadcrumb')} class="flex flex-wrap items-center gap-2">
     {@render children()}
     <span class="stat-figure text-note text-ink/25">/</span>
     <span class="text-help font-semibold text-ink/75">{current}</span>
