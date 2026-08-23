@@ -3,6 +3,8 @@
 SvelteKit 2 + Svelte 5 (runes) · TypeScript · Tailwind v4 · Drizzle ORM + PostgreSQL 18 (Docker) · Vitest + Playwright.
 Gestion de ligues Blood Bowl : ligues/saisons/divisions, création et suivi d'équipes, feuilles de match, classements.
 
+Branche de travail : `rebuild/league-manager`.
+
 ## Commandes
 
 La DB doit tourner pour `dev`, `build` et tout ce qui touche `$lib/server/db` : `npm run db:start`.
@@ -15,8 +17,6 @@ La DB doit tourner pour `dev`, `build` et tout ce qui touche `$lib/server/db` : 
 | DB up / reset | `npm run db:start` · `npm run db:reset` |
 | Migration | modifier `schema/` → `npm run db:generate` → `npm run db:migrate` |
 | Seed (idempotent) | `npm run db:seed` |
-
-**Toujours piper `check` / `lint` / `build` / `vitest` dans `tail` ou `grep`.** Sorties complètes = plusieurs milliers de tokens qui restent en contexte pour tout le reste de la session. Voir « Contexte » plus bas.
 
 `npm run test` inclut Playwright, mais **le dossier `e2e/` n'existe pas encore** — ne pas le lancer, préférer `test:unit`.
 
@@ -52,18 +52,11 @@ Flux type : `+page.server.ts` → guard → fonction de `db/query/` → DTO → 
 - **Erreurs métier** : renvoyer une union discriminée (`{ hired: false, reason: 'too_poor' }`), la route la mappe vers une `TranslationKey` puis `fail(400, …)`. Pas de `throw` pour du métier.
 - **i18n** : toute chaîne visible passe par `useI18n().t(key)` (client) ou `translate(locals.locale, key)` (serveur). **Une clé ajoutée dans `en.json` doit l'être dans `fr.json`** — `TranslationKey` dérive de `en.json`, donc un oubli côté `fr` ne casse pas le build mais affiche l'anglais.
 - **Tailwind v4** : pas de `tailwind.config`, le thème est dans `@theme` de `src/routes/layout.css`. Réutiliser `src/lib/components/ui/` avant d'écrire du markup nouveau.
-- **Commits** : préfixes `[ADD]` / `[FIX]`. Les commandes `git add/commit/push` sont refusées par les settings globaux — proposer le message, laisser l'humain committer.
-- Branche de travail : `rebuild/league-manager`.
 
-## Contexte — à respecter
+## Délégation propre au projet
 
-Ce projet a produit une session de 28 h à 286k de contexte moyen : chaque appel relit tout l'historique accumulé. Concrètement :
-
-1. **Filtrer les sorties d'outils** (cf. tableau ci-dessus). Une sortie de `npm run check` en échec fait facilement 15k tokens et se repaie à chaque tour suivant.
-2. **Déléguer la vérification** : après une série d'édits, appeler l'agent `verify` plutôt que de lancer check/lint/tests en direct — il tourne sur Sonnet et ne renvoie que les échecs.
-3. **Déléguer les chores i18n** à l'agent `i18n-sync` : `en.json` + `fr.json` font ~28k de JSON, les charger en contexte principal pour ajouter trois clés est du gaspillage pur.
-4. **Ne pas relire un fichier déjà lu** dans la session, et lire par plages (`offset`/`limit`) pour les gros : `db/static/rules.ts` (891 l.), `db/query/match.ts` (553 l.), `db/query/team.ts` (478 l.), `schema/league.ts` (411 l.), `teams/new/+page.svelte` (471 l.).
-5. **Suggérer `/clear`** en fin de tâche cohérente, et systématiquement avant une longue pause : au-delà d'une heure d'inactivité le cache expire et tout le contexte est réécrit au tarif plein à la reprise.
+- Tout travail sur `en.json` / `fr.json` passe par l'agent `i18n-sync` : les deux dictionnaires font ~28k de JSON.
+- Gros fichiers, à lire par plages : `db/static/rules.ts` (891 l.), `db/query/match.ts` (553 l.), `db/query/team.ts` (478 l.), `schema/league.ts` (411 l.), `teams/new/+page.svelte` (471 l.).
 
 ## Pièges
 
