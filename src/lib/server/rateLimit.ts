@@ -1,9 +1,9 @@
-interface Window {
+interface RateWindow {
     count: number
     reset: number
 }
 
-const windows = new Map<string, Window>();
+const windows = new Map<string, RateWindow>();
 
 export interface RateLimitResult {
     limited: boolean
@@ -28,4 +28,14 @@ export const rateLimit = (key: string, max: number, windowMs: number): RateLimit
 
 export const resetRateLimit = (key: string): void => {
     windows.delete(key);
+};
+
+export const evictStale = (now: number): number => {
+    let removed = 0;
+    for (const [key, window] of windows)
+        if (window.reset <= now) {
+            windows.delete(key);
+            removed += 1;
+        }
+    return removed;
 };

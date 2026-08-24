@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { rateLimit, resetRateLimit } from './rateLimit';
+import { evictStale, rateLimit, resetRateLimit } from './rateLimit';
 
 const WINDOW_MS = 60_000;
 
@@ -73,5 +73,32 @@ describe('resetRateLimit', () => {
 
     it('is harmless on a key that was never seen', () => {
         expect(() => resetRateLimit('never-seen')).not.toThrow();
+    });
+});
+
+describe('evictStale', () => {
+    it('drops the windows whose reset time has passed', () => {
+        rateLimit(key, 1, WINDOW_MS);
+
+        expect(evictStale(Date.now() + WINDOW_MS)).toBe(1);
+    });
+
+    it('keeps the windows still running', () => {
+        rateLimit(key, 1, WINDOW_MS);
+
+        expect(evictStale(Date.now())).toBe(0);
+    });
+
+    it('leaves a kept window able to limit', () => {
+        rateLimit(key, 1, WINDOW_MS);
+        evictStale(Date.now());
+
+        expect(rateLimit(key, 1, WINDOW_MS).limited).toBe(true);
+    });
+
+    it('reports nothing to evict on an empty store', () => {
+        evictStale(Date.now() + WINDOW_MS);
+
+        expect(evictStale(Date.now() + WINDOW_MS)).toBe(0);
     });
 });
