@@ -279,17 +279,21 @@ export const listTeamsForUser = async (
 
 export const PLAYER_NAME_MAX = 60;
 
+export type RenameResult
+    = | { renamed: true, changed: number }
+      | { renamed: false, reason: 'not_owner' };
+
 export const renameTeamPlayers = async (
     teamUid: string,
     owner: string,
     names: Map<string, string>,
-): Promise<number> =>
+): Promise<RenameResult> =>
     db.transaction(async (tx) => {
         const team = await tx.query.teamTable.findFirst({
             where: and(eq(teamTable.uid, teamUid), eq(teamTable.owner, owner)),
         });
 
-        if (!team) return 0;
+        if (!team) return { renamed: false, reason: 'not_owner' };
 
         const players = await tx
             .select({ uid: teamPlayerTable.uid })
@@ -310,7 +314,7 @@ export const renameTeamPlayers = async (
             changed += 1;
         }
 
-        return changed;
+        return { renamed: true, changed };
     });
 
 export type RemoveOutcome = 'deleted' | 'archived' | 'missing';

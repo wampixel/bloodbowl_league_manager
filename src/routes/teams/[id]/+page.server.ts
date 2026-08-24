@@ -47,16 +47,19 @@ export const actions: Actions = {
 
             const name = String(value).trim();
             if (name.length > PLAYER_NAME_MAX)
-                return fail(400, { message: t('tTeamNameRequired') });
+                return fail(400, { message: t('tPlayerNameTooLong', { max: PLAYER_NAME_MAX }) });
 
             names.set(field.slice(NAME_FIELD.length), name);
         }
 
-        const changed = await renameTeamPlayers(params.id, user.uid, names);
+        const result = await renameTeamPlayers(params.id, user.uid, names);
 
-        if (!changed)
-            return fail(403, { message: t('tNamesUnchanged') });
+        if (!result.renamed)
+            return fail(403, { message: t('tNotYourTeam') });
 
-        return { message: t('tNamesSaved', { count: changed }) };
+        if (result.changed === 0)
+            return fail(400, { message: t('tNamesUnchanged') });
+
+        return { message: t('tNamesSaved', { count: result.changed }) };
     },
 };
