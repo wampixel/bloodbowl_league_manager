@@ -14,6 +14,7 @@ import {
     userTable,
 } from '../schema';
 import { listPendingTeamsByLeague, teamValues } from './team';
+import { writeAudit } from './audit';
 import { positionLabel, rosterLabel, ruleDescription, skillLabel } from '$lib/server/rules/labels';
 import {
     APOTHECARY_COST,
@@ -542,11 +543,7 @@ const resolveApproval = async (
 
             if (!team) return { resolved: false, title: '' };
 
-            await tx.insert(auditEntryTable).values({
-                league: leagueUid,
-                actor: commissioner,
-                message: message(team.name).slice(0, 256),
-            });
+            await writeAudit(tx, leagueUid, commissioner, message(team.name));
 
             return { resolved: true, title: team.name };
         }
@@ -577,11 +574,7 @@ const resolveApproval = async (
                 .set({ status: approved ? 'active' : 'draft' })
                 .where(and(eq(teamTable.uid, team), eq(teamTable.league, leagueUid)));
 
-        await tx.insert(auditEntryTable).values({
-            league: leagueUid,
-            actor: commissioner,
-            message: message(approval.title).slice(0, 256),
-        });
+        await writeAudit(tx, leagueUid, commissioner, message(approval.title));
 
         return { resolved: true, title: approval.title };
     });

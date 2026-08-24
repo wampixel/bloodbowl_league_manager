@@ -3,7 +3,6 @@ import { alias } from 'drizzle-orm/pg-core';
 
 import { db } from '../index';
 import {
-    auditEntryTable,
     matchLineupTable,
     matchTable,
     playerTable,
@@ -12,6 +11,7 @@ import {
     teamTable,
 } from '../schema';
 import { teamValues } from './team';
+import { writeAudit } from './audit';
 import { getActiveSeason } from './league';
 import { positionLabel } from '$lib/server/rules/labels';
 import { MAX_PLAYERS, MIN_PLAYERS, canBeFielded } from '$lib/server/rules/bb2025';
@@ -22,7 +22,6 @@ import type { SemiLabel } from '$lib/server/rules/fixtures';
 import type { Locale } from '$lib/i18n';
 import type { MatchLine } from '$lib/server/rules/table';
 import type { MatchOutcome } from '$lib/types/league';
-import type { Transaction } from '../index';
 
 export type RoundStatus = 'played' | 'live' | 'final' | 'scheduled';
 
@@ -58,21 +57,6 @@ export interface LeagueSchedule {
     semis: BracketSeed[]
     finalRound: number
 }
-
-const AUDIT_MESSAGE_MAX = 256;
-
-const writeAudit = async (
-    tx: Transaction,
-    league: string,
-    actor: string,
-    message: string,
-): Promise<void> => {
-    await tx.insert(auditEntryTable).values({
-        league,
-        actor,
-        message: message.slice(0, AUDIT_MESSAGE_MAX),
-    });
-};
 
 const roundStatusOf = (
     round: number,

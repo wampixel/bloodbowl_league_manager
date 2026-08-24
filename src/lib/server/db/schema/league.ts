@@ -246,13 +246,15 @@ export const approvalTable = leagueSchema.table(
     table => [index('approval_league_status_idx').on(table.league, table.status)],
 );
 
+export const AUDIT_MESSAGE_MAX = 256;
+
 export const auditEntryTable = leagueSchema.table(
     'audit_entry',
     {
         uid: uuid().defaultRandom().primaryKey(),
         league: uuid().notNull().references(() => leagueTable.uid, { onDelete: 'cascade' }),
         actor: uuid().references(() => userTable.uid, { onDelete: 'set null' }),
-        message: varchar({ length: 256 }).notNull(),
+        message: varchar({ length: AUDIT_MESSAGE_MAX }).notNull(),
         created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
     },
     table => [index('audit_entry_league_idx').on(table.league)],
