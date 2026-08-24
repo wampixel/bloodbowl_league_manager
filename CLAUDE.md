@@ -13,7 +13,7 @@ Ce qui ne s'y devine pas :
 - La DB doit tourner pour `dev`, `build` et tout ce qui touche `$lib/server/db` : `npm run db:start`.
 - Migration : modifier `db/schema/` → `npm run db:generate` → `npm run db:migrate`.
 - Après `db:reset`, le seed n'est jamais automatique : `npm run db:seed` (idempotent).
-- `npm run test` inclut Playwright, mais `e2e/` n'existe pas encore — utiliser `test:unit`.
+- `npm run test` ne lance que les tests unitaires. `test:e2e` existe mais `e2e/` n'a pas encore de test.
 
 ## Architecture
 
