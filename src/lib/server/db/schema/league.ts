@@ -13,6 +13,12 @@ import {
     varchar,
 } from 'drizzle-orm/pg-core';
 
+import {
+    DEDICATED_FANS_CAP,
+    DEDICATED_FANS_START,
+    MAX_ADVANCEMENTS,
+    MAX_PLAYERS,
+} from '../../rules/bb2025';
 import { userTable } from './public';
 import { keywordTable, playerTable, rosterTable, skillTable } from './rules';
 
@@ -107,7 +113,7 @@ export const teamTable = leagueSchema.table(
         apothecary: boolean().notNull().default(false),
         assistant_coaches: smallint().notNull().default(0),
         cheerleaders: smallint().notNull().default(0),
-        dedicated_fans: smallint().notNull().default(1),
+        dedicated_fans: smallint().notNull().default(DEDICATED_FANS_START),
         status: varchar({ enum: TEAM_STATUS }).notNull().default('draft'),
         created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
     },
@@ -115,7 +121,10 @@ export const teamTable = leagueSchema.table(
         check('team_treasury_positive', sql`${table.treasury} >= 0`),
         check('team_rerolls_positive', sql`${table.rerolls} >= 0`),
         check('team_staff_positive', sql`${table.assistant_coaches} >= 0 AND ${table.cheerleaders} >= 0`),
-        check('team_fans_in_range', sql`${table.dedicated_fans} >= 1 AND ${table.dedicated_fans} <= 7`),
+        check(
+            'team_fans_in_range',
+            sql`${table.dedicated_fans} >= ${sql.raw(String(DEDICATED_FANS_START))} AND ${table.dedicated_fans} <= ${sql.raw(String(DEDICATED_FANS_CAP))}`,
+        ),
         unique('team_league_name').on(table.league, table.name),
         index('team_owner_idx').on(table.owner),
     ],
@@ -143,9 +152,15 @@ export const teamPlayerTable = leagueSchema.table(
         created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
     },
     table => [
-        check('team_player_number_in_range', sql`${table.number} >= 1 AND ${table.number} <= 16`),
+        check(
+            'team_player_number_in_range',
+            sql`${table.number} >= 1 AND ${table.number} <= ${sql.raw(String(MAX_PLAYERS))}`,
+        ),
         check('team_player_spp_positive', sql`${table.spp} >= 0 AND ${table.spp_total} >= 0`),
-        check('team_player_advancements_in_range', sql`${table.advancements} >= 0 AND ${table.advancements} <= 6`),
+        check(
+            'team_player_advancements_in_range',
+            sql`${table.advancements} >= 0 AND ${table.advancements} <= ${sql.raw(String(MAX_ADVANCEMENTS))}`,
+        ),
         unique('team_player_number_unique').on(table.team, table.number),
     ],
 );
