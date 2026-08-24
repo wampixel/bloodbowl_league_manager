@@ -10,8 +10,14 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             reporter: ['text-summary', 'lcov'],
-            include: ['src/**/*.{ts,svelte}'],
+            include: [
+                'src/lib/server/rules/**/*.ts',
+                'src/lib/server/rateLimit.ts',
+                'src/lib/i18n/*.ts',
+                'src/lib/utils/*.ts',
+            ],
             exclude: ['src/**/*.{test,spec}.{js,ts}', 'src/**/*.d.ts'],
+            thresholds: { lines: 70, statements: 70, functions: 70, branches: 70 },
         },
         projects: [
             {
