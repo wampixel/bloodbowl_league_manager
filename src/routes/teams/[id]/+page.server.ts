@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 
-import { translate } from '$lib/i18n';
+import { translator } from '$lib/i18n';
 import { PLAYER_NAME_MAX, getTeamCard, renameTeamPlayers } from '$lib/server/db/query/team';
 import { teamPage } from '$lib/server/db/query/teamPage';
 import { leagueAccess, requireUser } from '$lib/server/guards';
@@ -37,6 +37,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 export const actions: Actions = {
     rename: async ({ params, request, locals }) => {
         const user = requireUser(locals);
+        const t = translator(locals);
 
         const form = await request.formData();
         const names = new Map<string, string>();
@@ -46,7 +47,7 @@ export const actions: Actions = {
 
             const name = String(value).trim();
             if (name.length > PLAYER_NAME_MAX)
-                return fail(400, { message: translate(locals.locale, 'tTeamNameRequired') });
+                return fail(400, { message: t('tTeamNameRequired') });
 
             names.set(field.slice(NAME_FIELD.length), name);
         }
@@ -54,8 +55,8 @@ export const actions: Actions = {
         const changed = await renameTeamPlayers(params.id, user.uid, names);
 
         if (!changed)
-            return fail(403, { message: translate(locals.locale, 'tNamesUnchanged') });
+            return fail(403, { message: t('tNamesUnchanged') });
 
-        return { message: translate(locals.locale, 'tNamesSaved', { count: changed }) };
+        return { message: t('tNamesSaved', { count: changed }) };
     },
 };

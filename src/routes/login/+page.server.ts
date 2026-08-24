@@ -1,7 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
 
-import { translate } from '$lib/i18n';
+import { translator } from '$lib/i18n';
+import { readText } from '$lib/server/form';
 import { findByEmail } from '$lib/server/db/query/user';
 import { rateLimit } from '$lib/server/rateLimit';
 import { createSession, setSessionCookie } from '$lib/server/session';
@@ -17,22 +18,24 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
     default: async ({ request, cookies, getClientAddress, locals }) => {
+        const t = translator(locals);
+
         const limit = rateLimit(`login:${getClientAddress()}`, 10, 60_000);
         if (limit.limited)
-            return fail(429, { email: '', message: translate(locals.locale, 'tTooManyAttempts') });
+            return fail(429, { email: '', message: t('tTooManyAttempts') });
 
         const form = await request.formData();
-        const email = String(form.get('email') ?? '').trim();
+        const email = readText(form, 'email');
         const password = String(form.get('password') ?? '');
 
         if (!email || !password)
-            return fail(400, { email, message: translate(locals.locale, 'tCredentialsRequired') });
+            return fail(400, { email, message: t('tCredentialsRequired') });
 
         const account = await findByEmail(email);
         const valid = await bcrypt.compare(password, account?.passphrase ?? DUMMY_HASH);
 
         if (!account || !valid)
-            return fail(401, { email, message: translate(locals.locale, 'tCredentialsInvalid') });
+            return fail(401, { email, message: t('tCredentialsInvalid') });
 
         setSessionCookie(cookies, await createSession(account.uid));
 

@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 
-import { translate } from '$lib/i18n';
+import { translator } from '$lib/i18n';
 import { listTeamsForUser, removeTeam } from '$lib/server/db/query/team';
 import { requireUser } from '$lib/server/guards';
 
@@ -18,6 +18,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 export const actions: Actions = {
     delete: async ({ request, locals }) => {
         const user = requireUser(locals);
+        const t = translator(locals);
 
         const form = await request.formData();
         const team = String(form.get('team') ?? '');
@@ -25,11 +26,10 @@ export const actions: Actions = {
         const result = await removeTeam(team, user.uid);
 
         if (result.outcome === 'missing')
-            return fail(404, { message: translate(locals.locale, 'tTeamGone') });
+            return fail(404, { message: t('tTeamGone') });
 
         return {
-            message: translate(
-                locals.locale,
+            message: t(
                 result.outcome === 'archived' ? 'tTeamArchived' : 'tTeamDeleted',
                 { name: result.name },
             ),

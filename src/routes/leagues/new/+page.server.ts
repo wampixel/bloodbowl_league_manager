@@ -1,15 +1,13 @@
 import { fail, redirect } from '@sveltejs/kit';
 
-import { translate } from '$lib/i18n';
+import { translator } from '$lib/i18n';
+import { NAME_MAX, NAME_MIN, readCount, readText } from '$lib/server/form';
 import { createLeague, ownsLeagueNamed } from '$lib/server/db/query/league';
 import { requireUser } from '$lib/server/guards';
 import { rateLimit } from '$lib/server/rateLimit';
 
 import type { Actions, PageServerLoad } from './$types';
-import type { TranslationKey } from '$lib/i18n';
 
-const NAME_MIN = 3;
-const NAME_MAX = 120;
 const ROUNDS_MIN = 1;
 const ROUNDS_MAX = 38;
 const ROUNDS_DEFAULT = 9;
@@ -40,12 +38,6 @@ const parseDivisions = (raw: string): string[] | null => {
     return names;
 };
 
-const parseCount = (raw: string, min: number, max: number): number | null => {
-    if (!/^\d+$/.test(raw)) return null;
-    const value = Number.parseInt(raw, 10);
-    return value >= min && value <= max ? value : null;
-};
-
 export const load: PageServerLoad = async ({ locals }) => {
     requireUser(locals);
     return {
@@ -59,13 +51,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 export const actions: Actions = {
     default: async ({ request, locals }) => {
         const user = requireUser(locals);
-        const t = (key: TranslationKey) => translate(locals.locale, key);
+        const t = translator(locals);
 
         const form = await request.formData();
-        const name = String(form.get('name') ?? '').trim();
-        const rounds = String(form.get('rounds') ?? '').trim();
-        const divisions = String(form.get('divisions') ?? '').trim();
-        const tvCap = String(form.get('tvCap') ?? '').trim();
+        const name = readText(form, 'name');
+        const rounds = readText(form, 'rounds');
+        const divisions = readText(form, 'divisions');
+        const tvCap = readText(form, 'tvCap');
         const visibility = form.get('visibility') === 'private' ? 'private' : 'public';
         const opponentRosters = form.get('opponentRosters') === 'hidden' ? 'hidden' : 'visible';
         const joinMode = form.get('joinMode') === 'open' ? 'open' : 'invite';
@@ -86,7 +78,7 @@ export const actions: Actions = {
         if (name.length < NAME_MIN || name.length > NAME_MAX)
             return fail(400, { values, message: t('tLeagueNameRequired') });
 
-        const roundCount = parseCount(rounds, ROUNDS_MIN, ROUNDS_MAX);
+        const roundCount = readCount(rounds, { min: ROUNDS_MIN, max: ROUNDS_MAX });
         if (roundCount === null)
             return fail(400, { values, message: t('tSeasonLengthInvalid') });
 
@@ -94,7 +86,7 @@ export const actions: Actions = {
         if (divisionNames === null)
             return fail(400, { values, message: t('tDivisionsInvalid') });
 
-        const tvCapK = parseCount(tvCap, TV_CAP_MIN_K, TV_CAP_MAX_K);
+        const tvCapK = readCount(tvCap, { min: TV_CAP_MIN_K, max: TV_CAP_MAX_K });
         if (tvCapK === null)
             return fail(400, { values, message: t('tTvCapInvalid') });
 

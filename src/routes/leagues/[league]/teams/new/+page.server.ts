@@ -1,6 +1,14 @@
 import { fail, redirect } from '@sveltejs/kit';
 
-import { translate } from '$lib/i18n';
+import { translator } from '$lib/i18n';
+import {
+    COACH_NAME_MAX,
+    COACH_NAME_MIN,
+    NAME_MAX,
+    NAME_MIN,
+    readCount,
+    readText,
+} from '$lib/server/form';
 import {
     createTeam,
     listRosterOptions,
@@ -32,22 +40,11 @@ import type { Actions, PageServerLoad } from './$types';
 import type { TranslationKey } from '$lib/i18n';
 import type { SquadEntry, StaffChoice } from '$lib/server/rules/bb2025';
 
-const NAME_MIN = 3;
-const NAME_MAX = 120;
-const COACH_MIN = 2;
-const COACH_MAX = 60;
-
 const BUILD_ERRORS: Record<TeamBuildError, TranslationKey> = {
     position_limit: 'tPositionLimitError',
     squad_size: 'tSquadSizeError',
     staff_limit: 'tStaffLimitError',
     over_budget: 'tOverBudgetError',
-};
-
-const readCount = (value: FormDataEntryValue | null, fallback = 0): number | null => {
-    const raw = String(value ?? fallback);
-    if (!/^\d+$/.test(raw)) return null;
-    return Number.parseInt(raw, 10);
 };
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -84,11 +81,11 @@ export const actions: Actions = {
     default: async ({ params, request, locals }) => {
         const user = requireUser(locals);
         const access = await requireLeagueEntry(params.league, locals);
-        const t = (key: TranslationKey) => translate(locals.locale, key);
+        const t = translator(locals);
 
         const form = await request.formData();
-        const name = String(form.get('name') ?? '').trim();
-        const coachName = String(form.get('coachName') ?? '').trim();
+        const name = readText(form, 'name');
+        const coachName = readText(form, 'coachName');
         const roster = String(form.get('roster') ?? '');
         const status = form.get('intent') === 'draft' ? 'draft' : 'pending';
         const values = { name, coachName, roster };
@@ -96,7 +93,7 @@ export const actions: Actions = {
         if (name.length < NAME_MIN || name.length > NAME_MAX)
             return fail(400, { values, message: t('tTeamNameRequired') });
 
-        if (coachName.length < COACH_MIN || coachName.length > COACH_MAX)
+        if (coachName.length < COACH_NAME_MIN || coachName.length > COACH_NAME_MAX)
             return fail(400, { values, message: t('tCoachNameRequired') });
 
         const rosters = await listRosterOptions(locals.locale);
@@ -119,7 +116,7 @@ export const actions: Actions = {
         const rerolls = readCount(form.get('rerolls'));
         const assistantCoaches = readCount(form.get('assistantCoaches'));
         const cheerleaders = readCount(form.get('cheerleaders'));
-        const dedicatedFans = readCount(form.get('dedicatedFans'), DEDICATED_FANS_START);
+        const dedicatedFans = readCount(form.get('dedicatedFans'), { fallback: DEDICATED_FANS_START });
 
         if (rerolls === null
           || assistantCoaches === null
@@ -176,7 +173,7 @@ export const actions: Actions = {
             dedicatedFans: staff.dedicatedFans,
             selection,
             status,
-            approvalSummary: `${chosen.label} · ${translate(locals.locale, 'tPlayersCount', { count: players })} · ${Math.round(spent / 1000)}k`,
+            approvalSummary: `${chosen.label} · ${t('tPlayersCount', { count: players })} · ${Math.round(spent / 1000)}k`,
             joinAsCoach: !access.isMember,
         });
 

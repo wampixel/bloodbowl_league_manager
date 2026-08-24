@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { intlLocale, isLocale, resolveLocale, translate, type TranslationKey } from './index';
+import {
+    intlLocale,
+    isLocale,
+    resolveLocale,
+    translate,
+    translator,
+    type Locale,
+    type TranslationKey,
+} from './index';
 
 const UNKNOWN_KEY = 'tNoSuchKey' as TranslationKey;
 
@@ -20,6 +28,25 @@ describe('translate', () => {
 
     it('returns the key itself when no dictionary has it', () => {
         expect(translate('fr', UNKNOWN_KEY)).toBe('tNoSuchKey');
+    });
+});
+
+describe('translator', () => {
+    it('binds the locale of its source and forwards the params', () => {
+        const t = translator({ locale: 'fr' });
+
+        expect(t('tRound', { n: 3, total: 9 })).toBe('Journée 3 sur 9');
+    });
+
+    it('reads the locale of its source again on every call', () => {
+        const source: { locale: Locale } = { locale: 'en' };
+        const t = translator(source);
+
+        const before = t('tRound');
+        source.locale = 'fr';
+
+        expect([before, t('tRound')])
+            .toEqual(['Round {n} of {total}', 'Journée {n} sur {total}']);
     });
 });
 

@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 
-import { translate } from '$lib/i18n';
+import { translator } from '$lib/i18n';
 import { generateFixtures, leagueSchedule } from '$lib/server/db/query/match';
 import { DEFAULT_KICKOFF_TIME, firstKickoffDay } from '$lib/server/rules/fixtures';
 import { leagueAccess, requireCommissioner, requireUser } from '$lib/server/guards';
@@ -32,6 +32,7 @@ export const actions: Actions = {
     generate: async ({ params, request, locals }) => {
         const user = requireUser(locals);
         await requireCommissioner(params.league, locals);
+        const t = translator(locals);
 
         const form = await request.formData();
         const date = String(form.get('date') ?? '');
@@ -39,13 +40,13 @@ export const actions: Actions = {
         const startsAt = new Date(`${date}T${time}`);
 
         if (Number.isNaN(startsAt.getTime()))
-            return fail(400, { message: translate(locals.locale, 'tScheduleBadDate') });
+            return fail(400, { message: t('tScheduleBadDate') });
 
         const result = await generateFixtures(
             params.league,
             user.uid,
             startsAt,
-            notice => translate(locals.locale, 'tAuditSchedule', {
+            notice => t('tAuditSchedule', {
                 actor: user.username,
                 season: notice.season,
                 matches: notice.matches,
@@ -54,10 +55,10 @@ export const actions: Actions = {
         );
 
         if (result.error)
-            return fail(400, { message: translate(locals.locale, GENERATE_ERRORS[result.error]) });
+            return fail(400, { message: t(GENERATE_ERRORS[result.error]) });
 
         return {
-            message: translate(locals.locale, 'tScheduleGenerated', {
+            message: t('tScheduleGenerated', {
                 matches: result.created,
                 rounds: result.rounds,
             }),

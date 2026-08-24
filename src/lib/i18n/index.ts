@@ -31,3 +31,8 @@ export const translate = (
         (match, name: string) => name in params ? String(params[name]) : match,
     );
 };
+
+export type Translator = (key: TranslationKey, params?: TranslationParams) => string;
+
+export const translator = (source: { locale: Locale }): Translator =>
+    (key, params) => translate(source.locale, key, params);

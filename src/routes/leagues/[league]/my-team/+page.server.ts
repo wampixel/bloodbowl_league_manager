@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 
-import { translate } from '$lib/i18n';
+import { translator } from '$lib/i18n';
 import { hirePlayer, matchSheet } from '$lib/server/db/query/matchSheet';
 import { nextFixture, submitLineup } from '$lib/server/db/query/match';
 import { ownedTeamAccess } from '$lib/server/guards';
@@ -38,9 +38,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 export const actions: Actions = {
     hire: async ({ params, request, locals }) => {
+        const t = translator(locals);
+
         const access = await ownedTeamAccess(params.league, locals);
         if (!access.owned)
-            return fail(404, { message: translate(locals.locale, 'tNoTeamInLeague') });
+            return fail(404, { message: t('tNoTeamInLeague') });
 
         const { user, teamUid } = access;
         const form = await request.formData();
@@ -51,16 +53,18 @@ export const actions: Actions = {
 
         if (!result.hired)
             return fail(400, {
-                message: translate(locals.locale, HIRE_ERRORS[result.reason ?? 'unknown_position']),
+                message: t(HIRE_ERRORS[result.reason ?? 'unknown_position']),
             });
 
-        return { message: translate(locals.locale, 'tHired', { position: label }) };
+        return { message: t('tHired', { position: label }) };
     },
 
     submit: async ({ params, request, locals }) => {
+        const t = translator(locals);
+
         const access = await ownedTeamAccess(params.league, locals);
         if (!access.owned)
-            return fail(404, { message: translate(locals.locale, 'tNoTeamInLeague') });
+            return fail(404, { message: t('tNoTeamInLeague') });
 
         const { user, teamUid } = access;
         const form = await request.formData();
@@ -72,7 +76,7 @@ export const actions: Actions = {
             teamUid,
             user.uid,
             players,
-            notice => translate(locals.locale, 'tAuditSheet', {
+            notice => t('tAuditSheet', {
                 actor: user.username,
                 round: notice.round,
                 count: notice.count,
@@ -81,11 +85,11 @@ export const actions: Actions = {
 
         if (result.error)
             return fail(400, {
-                message: translate(locals.locale, LINEUP_ERRORS[result.error]),
+                message: t(LINEUP_ERRORS[result.error]),
             });
 
         return {
-            message: translate(locals.locale, 'tSheetSubmitted', { count: result.submitted }),
+            message: t('tSheetSubmitted', { count: result.submitted }),
         };
     },
 };

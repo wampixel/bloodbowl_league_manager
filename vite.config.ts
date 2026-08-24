@@ -13,6 +13,7 @@ export default defineConfig({
             include: [
                 'src/lib/server/rules/**/*.ts',
                 'src/lib/server/rateLimit.ts',
+                'src/lib/server/form.ts',
                 'src/lib/i18n/*.ts',
                 'src/lib/utils/*.ts',
             ],
