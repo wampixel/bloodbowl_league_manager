@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 
 import { db } from './db';
 import { leagueMemberTable, leagueTable, teamTable } from './db/schema';
+import { ownedTeamInLeague } from './db/query/team';
 
 import type { League, Team } from './db/schema';
 import type { Role } from '$lib/types/league';
@@ -81,6 +82,21 @@ export const requireCommissioner = async (
     const access = await requireLeagueMember(leagueUid, locals);
     if (access.role !== 'commissioner') redirect(303, `/leagues/${leagueUid}/standings`);
     return access;
+};
+
+export type OwnedTeamAccess
+    = | { owned: true, user: AuthenticatedUser, teamUid: string }
+      | { owned: false };
+
+export const ownedTeamAccess = async (
+    leagueUid: string,
+    locals: App.Locals,
+): Promise<OwnedTeamAccess> => {
+    const user = requireUser(locals);
+    await requireLeagueMember(leagueUid, locals);
+
+    const teamUid = await ownedTeamInLeague(leagueUid, user.uid);
+    return teamUid ? { owned: true, user, teamUid } : { owned: false };
 };
 
 export const requireTeamOwner = async (

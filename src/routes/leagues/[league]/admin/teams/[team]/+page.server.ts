@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 
 import { teamReview } from '$lib/server/db/query/admin';
-import { resolveApprovalForm } from '$lib/server/approvals';
+import { approvalActions } from '$lib/server/approvals';
 import { requireCommissioner } from '$lib/server/guards';
 
 import type { Actions, PageServerLoad } from './$types';
@@ -18,9 +18,4 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     };
 };
 
-export const actions: Actions = {
-    approve: ({ params, request, locals }) =>
-        resolveApprovalForm('approve', params.league, request, locals),
-    reject: ({ params, request, locals }) =>
-        resolveApprovalForm('reject', params.league, request, locals),
-};
+export const actions: Actions = { ...approvalActions };

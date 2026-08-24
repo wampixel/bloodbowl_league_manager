@@ -3,8 +3,7 @@ import { fail } from '@sveltejs/kit';
 import { translate } from '$lib/i18n';
 import { hirePlayer, matchSheet } from '$lib/server/db/query/matchSheet';
 import { nextFixture, submitLineup } from '$lib/server/db/query/match';
-import { ownedTeamInLeague } from '$lib/server/db/query/team';
-import { requireLeagueMember, requireUser } from '$lib/server/guards';
+import { ownedTeamAccess } from '$lib/server/guards';
 
 import type { Actions, PageServerLoad } from './$types';
 import type { HireResult } from '$lib/server/db/query/matchSheet';
@@ -26,15 +25,12 @@ const LINEUP_ERRORS: Record<LineupError, TranslationKey> = {
 };
 
 export const load: PageServerLoad = async ({ params, locals }) => {
-    const user = requireUser(locals);
-    await requireLeagueMember(params.league, locals);
-
-    const teamUid = await ownedTeamInLeague(params.league, user.uid);
-    if (!teamUid) return { sheet: null, fixture: null };
+    const access = await ownedTeamAccess(params.league, locals);
+    if (!access.owned) return { sheet: null, fixture: null };
 
     const [sheet, fixture] = await Promise.all([
-        matchSheet(teamUid, locals.locale),
-        nextFixture(teamUid),
+        matchSheet(access.teamUid, locals.locale),
+        nextFixture(access.teamUid),
     ]);
 
     return { sheet, fixture };
@@ -42,13 +38,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 export const actions: Actions = {
     hire: async ({ params, request, locals }) => {
-        const user = requireUser(locals);
-        await requireLeagueMember(params.league, locals);
-
-        const teamUid = await ownedTeamInLeague(params.league, user.uid);
-        if (!teamUid)
+        const access = await ownedTeamAccess(params.league, locals);
+        if (!access.owned)
             return fail(404, { message: translate(locals.locale, 'tNoTeamInLeague') });
 
+        const { user, teamUid } = access;
         const form = await request.formData();
         const position = String(form.get('position') ?? '');
         const label = String(form.get('label') ?? '');
@@ -64,13 +58,11 @@ export const actions: Actions = {
     },
 
     submit: async ({ params, request, locals }) => {
-        const user = requireUser(locals);
-        await requireLeagueMember(params.league, locals);
-
-        const teamUid = await ownedTeamInLeague(params.league, user.uid);
-        if (!teamUid)
+        const access = await ownedTeamAccess(params.league, locals);
+        if (!access.owned)
             return fail(404, { message: translate(locals.locale, 'tNoTeamInLeague') });
 
+        const { user, teamUid } = access;
         const form = await request.formData();
         const match = String(form.get('match') ?? '');
         const players = form.getAll('player').map(String);

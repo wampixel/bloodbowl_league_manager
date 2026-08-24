@@ -51,3 +51,16 @@ export const resolveApprovalForm = async (
 
     return { message: translate(locals.locale, done, { title: outcome.title }) };
 };
+
+interface ApprovalEvent {
+    params: { league: string }
+    request: Request
+    locals: App.Locals
+}
+
+export const approvalActions = {
+    approve: ({ params, request, locals }: ApprovalEvent) =>
+        resolveApprovalForm('approve', params.league, request, locals),
+    reject: ({ params, request, locals }: ApprovalEvent) =>
+        resolveApprovalForm('reject', params.league, request, locals),
+};
