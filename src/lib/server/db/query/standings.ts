@@ -19,8 +19,6 @@ import type { MatchLine, TeamRecord } from '$lib/server/rules/table';
 import type { Locale } from '$lib/i18n';
 import type { DivisionSummary } from '$lib/types/league';
 
-export { PLAYOFF_SEEDS as PLAYOFF_PLACES } from '$lib/server/rules/fixtures';
-
 export interface LeagueTable {
     records: Map<string, TeamRecord>
     ranks: Map<string, number>

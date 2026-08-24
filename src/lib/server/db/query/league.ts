@@ -13,7 +13,7 @@ import { pendingTeamsWithoutApproval } from './admin';
 import { toRoman } from '$lib/utils/format';
 
 import type { League } from '../schema';
-import type { DivisionSummary, LeagueSummary, Role } from '$lib/types/league';
+import type { LeagueSummary, Role } from '$lib/types/league';
 
 const activeTeamCount = sql<number>`(
     SELECT COUNT(*) FROM ${teamTable}
@@ -103,24 +103,6 @@ export const getLeagueSummary = async (
         rounds: row?.rounds ?? null,
         teamCount: row?.teamCount ?? 0,
     });
-};
-
-export const listDivisions = async (leagueUid: string): Promise<DivisionSummary[]> => {
-    const rows = await db
-        .select({
-            uid: divisionTable.uid,
-            name: divisionTable.name,
-            teamCount: sql<number>`(
-                SELECT COUNT(*) FROM ${teamTable}
-                WHERE ${teamTable.division} = ${divisionTable.uid}
-                  AND ${teamTable.status} = 'active'
-            )`.mapWith(Number),
-        })
-        .from(divisionTable)
-        .where(eq(divisionTable.league, leagueUid))
-        .orderBy(asc(divisionTable.position), asc(divisionTable.name));
-
-    return rows;
 };
 
 const PUBLIC_LEAGUE_LIMIT = 20;
