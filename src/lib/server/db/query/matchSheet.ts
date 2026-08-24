@@ -294,10 +294,11 @@ export const matchSheet = async (
     };
 };
 
-export interface HireResult {
-    hired: boolean
-    reason?: 'squad_full' | 'no_slot' | 'too_poor' | 'unknown_position'
-}
+export type HireError = 'squad_full' | 'no_slot' | 'too_poor' | 'unknown_position';
+
+export type HireResult
+    = | { hired: true }
+      | { hired: false, reason: HireError };
 
 export const hirePlayer = async (
     teamUid: string,
@@ -309,25 +310,25 @@ export const hirePlayer = async (
             where: and(eq(teamTable.uid, teamUid), eq(teamTable.owner, owner)),
         });
 
-        if (!team) return { hired: false, reason: 'unknown_position' as const };
+        if (!team) return { hired: false, reason: 'unknown_position' };
 
         const position = await tx.query.playerTable.findFirst({
             where: and(eq(playerTable.uid, positionUid), eq(playerTable.roster, team.roster)),
         });
 
-        if (!position) return { hired: false, reason: 'unknown_position' as const };
+        if (!position) return { hired: false, reason: 'unknown_position' };
 
         const roster = await tx
             .select({ number: teamPlayerTable.number, position: teamPlayerTable.position })
             .from(teamPlayerTable)
             .where(eq(teamPlayerTable.team, teamUid));
 
-        if (roster.length >= MAX_PLAYERS) return { hired: false, reason: 'squad_full' as const };
+        if (roster.length >= MAX_PLAYERS) return { hired: false, reason: 'squad_full' };
 
         const taken = roster.filter(player => player.position === positionUid).length;
-        if (taken >= position.quantity) return { hired: false, reason: 'no_slot' as const };
+        if (taken >= position.quantity) return { hired: false, reason: 'no_slot' };
 
-        if (position.cost > team.treasury) return { hired: false, reason: 'too_poor' as const };
+        if (position.cost > team.treasury) return { hired: false, reason: 'too_poor' };
 
         const used = new Set(roster.map(player => player.number));
         let number = 1;

@@ -6,11 +6,11 @@ import { nextFixture, submitLineup } from '$lib/server/db/query/match';
 import { ownedTeamAccess } from '$lib/server/guards';
 
 import type { Actions, PageServerLoad } from './$types';
-import type { HireResult } from '$lib/server/db/query/matchSheet';
+import type { HireError } from '$lib/server/db/query/matchSheet';
 import type { LineupError } from '$lib/server/db/query/match';
 import type { TranslationKey } from '$lib/i18n';
 
-const HIRE_ERRORS: Record<NonNullable<HireResult['reason']>, TranslationKey> = {
+const HIRE_ERRORS: Record<HireError, TranslationKey> = {
     squad_full: 'tHireSquadFull',
     no_slot: 'tHireNoSlot',
     too_poor: 'tHireTooPoor',
@@ -53,7 +53,7 @@ export const actions: Actions = {
 
         if (!result.hired)
             return fail(400, {
-                message: t(HIRE_ERRORS[result.reason ?? 'unknown_position']),
+                message: t(HIRE_ERRORS[result.reason]),
             });
 
         return { message: t('tHired', { position: label }) };
