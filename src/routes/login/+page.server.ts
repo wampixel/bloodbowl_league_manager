@@ -2,6 +2,7 @@ import { dev } from '$app/environment';
 import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
 
+import { translate } from '$lib/i18n';
 import { findByEmail } from '$lib/server/db/query/user';
 import { rateLimit } from '$lib/server/rateLimit';
 import { SESSION_COOKIE, SESSION_DURATION_MS, createSession } from '$lib/server/session';
@@ -16,23 +17,23 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-    default: async ({ request, cookies, getClientAddress }) => {
+    default: async ({ request, cookies, getClientAddress, locals }) => {
         const limit = rateLimit(`login:${getClientAddress()}`, 10, 60_000);
         if (limit.limited)
-            return fail(429, { email: '', message: 'Trop de tentatives, réessayez plus tard.' });
+            return fail(429, { email: '', message: translate(locals.locale, 'tTooManyAttempts') });
 
         const form = await request.formData();
         const email = String(form.get('email') ?? '').trim();
         const password = String(form.get('password') ?? '');
 
         if (!email || !password)
-            return fail(400, { email, message: 'E-mail et mot de passe requis.' });
+            return fail(400, { email, message: translate(locals.locale, 'tCredentialsRequired') });
 
         const account = await findByEmail(email);
         const valid = await bcrypt.compare(password, account?.passphrase ?? DUMMY_HASH);
 
         if (!account || !valid)
-            return fail(401, { email, message: 'E-mail ou mot de passe invalide.' });
+            return fail(401, { email, message: translate(locals.locale, 'tCredentialsInvalid') });
 
         const token = await createSession(account.uid);
         cookies.set(SESSION_COOKIE, token, {
