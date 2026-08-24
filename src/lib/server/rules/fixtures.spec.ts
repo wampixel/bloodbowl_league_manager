@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { firstKickoffDay, isLocked, kickoffOf, roundCount, roundRobin, semiFinals } from './fixtures';
+import {
+    firstKickoffDay,
+    isLocked,
+    kickoffInstant,
+    kickoffOf,
+    roundCount,
+    roundRobin,
+    semiFinals,
+} from './fixtures';
 
 import type { Pairing } from './fixtures';
 
@@ -91,15 +99,48 @@ describe('kickoffOf', () => {
 
 describe('firstKickoffDay', () => {
     it('proposes the coming Friday', () => {
-        expect(firstKickoffDay(new Date(2026, 8, 1)).getDay()).toBe(5);
-        expect(firstKickoffDay(new Date(2026, 8, 1)).getDate()).toBe(4);
+        const tuesday = new Date('2026-09-01T12:00:00.000Z');
+
+        expect([firstKickoffDay(tuesday).getUTCDay(), firstKickoffDay(tuesday).getUTCDate()])
+            .toEqual([5, 4]);
     });
 
     it('skips to the following week when today is already Friday', () => {
-        const friday = new Date(2026, 8, 4);
+        const friday = new Date('2026-09-04T12:00:00.000Z');
 
-        expect(friday.getDay()).toBe(5);
-        expect(firstKickoffDay(friday).getDate()).toBe(11);
+        expect(friday.getUTCDay()).toBe(5);
+        expect(firstKickoffDay(friday).getUTCDate()).toBe(11);
+    });
+});
+
+describe('kickoffInstant', () => {
+    it('reads the typed time in the browser timezone and stores UTC', () => {
+        expect(kickoffInstant('2026-09-04', '20:00', -120)?.toISOString())
+            .toBe('2026-09-04T18:00:00.000Z');
+    });
+
+    it('takes the typed time as UTC when there is no offset', () => {
+        expect(kickoffInstant('2026-09-04', '20:00', 0)?.toISOString())
+            .toBe('2026-09-04T20:00:00.000Z');
+    });
+
+    it('crosses the day boundary when the offset asks for it', () => {
+        expect(kickoffInstant('2026-09-04', '01:00', 480)?.toISOString())
+            .toBe('2026-09-04T09:00:00.000Z');
+    });
+
+    it('refuses a date or a time that is not a real one', () => {
+        expect([
+            kickoffInstant('2026-13-04', '20:00', 0),
+            kickoffInstant('2026-09-31', '20:00', 0),
+            kickoffInstant('2026-09-04', '25:00', 0),
+            kickoffInstant('not-a-date', '20:00', 0),
+            kickoffInstant('2026-09-04', '', 0),
+        ]).toEqual([null, null, null, null, null]);
+    });
+
+    it('refuses an offset no timezone could produce', () => {
+        expect(kickoffInstant('2026-09-04', '20:00', 5000)).toBeNull();
     });
 });
 

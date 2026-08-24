@@ -13,6 +13,7 @@
     import StatusBadge from '$lib/components/ui/statusBadge.svelte';
     import { toRoman } from '$lib/utils/format';
 
+    import type { SubmitFunction } from '@sveltejs/kit';
     import type { RoundStatus, ScheduleGame } from '$lib/server/db/query/match';
     import type { TranslationKey } from '$lib/i18n';
     import type { ActionData, PageData } from './$types';
@@ -25,6 +26,10 @@
     let { data, form }: Props = $props();
 
     const i18n = useI18n();
+
+    const withTimezone: SubmitFunction = ({ formData }) => {
+        formData.set('tzOffset', String(new Date().getTimezoneOffset()));
+    };
 
     const STATUS: Record<RoundStatus, TranslationKey> = {
         played: 'tRoundPlayed',
@@ -97,7 +102,7 @@
                     <form
                         method="POST"
                         action="?/generate"
-                        use:enhance
+                        use:enhance={withTimezone}
                         class="flex flex-wrap items-end justify-center gap-3"
                     >
                         <Field

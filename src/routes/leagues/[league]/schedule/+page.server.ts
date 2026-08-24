@@ -2,7 +2,8 @@ import { fail } from '@sveltejs/kit';
 
 import { translator } from '$lib/i18n';
 import { generateFixtures, leagueSchedule } from '$lib/server/db/query/match';
-import { DEFAULT_KICKOFF_TIME, firstKickoffDay } from '$lib/server/rules/fixtures';
+import { DEFAULT_KICKOFF_TIME, firstKickoffDay, kickoffInstant } from '$lib/server/rules/fixtures';
+import { readText } from '$lib/server/form';
 import { leagueAccess, requireCommissioner, requireUser } from '$lib/server/guards';
 
 import type { Actions, PageServerLoad } from './$types';
@@ -35,11 +36,12 @@ export const actions: Actions = {
         const t = translator(locals);
 
         const form = await request.formData();
-        const date = String(form.get('date') ?? '');
-        const time = String(form.get('time') ?? '') || DEFAULT_KICKOFF_TIME;
-        const startsAt = new Date(`${date}T${time}`);
+        const date = readText(form, 'date');
+        const time = readText(form, 'time') || DEFAULT_KICKOFF_TIME;
+        const offset = Number.parseInt(readText(form, 'tzOffset') || '0', 10);
+        const startsAt = Number.isInteger(offset) ? kickoffInstant(date, time, offset) : null;
 
-        if (Number.isNaN(startsAt.getTime()))
+        if (!startsAt)
             return fail(400, { message: t('tScheduleBadDate') });
 
         const result = await generateFixtures(

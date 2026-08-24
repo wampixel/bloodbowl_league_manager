@@ -55,14 +55,39 @@ export const roundRobin = (teamUids: string[]): Pairing[] => {
 
 export const kickoffOf = (start: Date, round: number): Date => {
     const kickoff = new Date(start.getTime());
-    kickoff.setDate(kickoff.getDate() + (round - 1) * ROUND_INTERVAL_DAYS);
+    kickoff.setUTCDate(kickoff.getUTCDate() + (round - 1) * ROUND_INTERVAL_DAYS);
     return kickoff;
 };
 
 export const firstKickoffDay = (from: Date): Date => {
     const day = new Date(from.getTime());
-    day.setDate(day.getDate() + ((FIRST_KICKOFF_WEEKDAY - day.getDay() + 7) % 7 || 7));
+    day.setUTCDate(day.getUTCDate() + ((FIRST_KICKOFF_WEEKDAY - day.getUTCDay() + 7) % 7 || 7));
     return day;
+};
+
+export const MAX_TIMEZONE_OFFSET_MINUTES = 840;
+
+export const kickoffInstant = (
+    date: string,
+    time: string,
+    offsetMinutes: number,
+): Date | null => {
+    if (Math.abs(offsetMinutes) > MAX_TIMEZONE_OFFSET_MINUTES) return null;
+
+    const parts = [...date.split('-'), ...time.split(':')].map(Number);
+    if (parts.length < 5 || parts.some(part => !Number.isInteger(part))) return null;
+
+    const [year, month, day, hour, minute] = parts;
+    const local = new Date(Date.UTC(year, month - 1, day, hour, minute));
+
+    if (local.getUTCFullYear() !== year
+      || local.getUTCMonth() !== month - 1
+      || local.getUTCDate() !== day
+      || local.getUTCHours() !== hour
+      || local.getUTCMinutes() !== minute)
+        return null;
+
+    return new Date(local.getTime() + offsetMinutes * 60_000);
 };
 
 const lockedAt = (kickoff: Date): Date =>
