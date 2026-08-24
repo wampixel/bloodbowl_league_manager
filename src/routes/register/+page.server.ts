@@ -1,11 +1,10 @@
-import { dev } from '$app/environment';
 import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
 
 import { translate } from '$lib/i18n';
 import { findByEmail, insertUser } from '$lib/server/db/query/user';
 import { rateLimit } from '$lib/server/rateLimit';
-import { SESSION_COOKIE, SESSION_DURATION_MS, createSession } from '$lib/server/session';
+import { createSession, setSessionCookie } from '$lib/server/session';
 
 import type { Actions, PageServerLoad } from './$types';
 
@@ -59,14 +58,7 @@ export const actions: Actions = {
             passphrase: await bcrypt.hash(password, 10),
         });
 
-        const token = await createSession(account.uid);
-        cookies.set(SESSION_COOKIE, token, {
-            path: '/',
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: !dev,
-            maxAge: SESSION_DURATION_MS / 1000,
-        });
+        setSessionCookie(cookies, await createSession(account.uid));
 
         redirect(303, '/');
     },

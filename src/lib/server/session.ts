@@ -1,9 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { eq, lt } from 'drizzle-orm';
+import { dev } from '$app/environment';
 
 import { db } from './db';
 import { sessionTable } from './db/schema';
 
+import type { Cookies } from '@sveltejs/kit';
 import type { User } from './db/schema';
 
 export const SESSION_COOKIE = 'session';
@@ -23,6 +25,16 @@ export const createSession = async (user: string): Promise<string> => {
         user,
     });
     return token;
+};
+
+export const setSessionCookie = (cookies: Cookies, token: string): void => {
+    cookies.set(SESSION_COOKIE, token, {
+        path: '/',
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: !dev,
+        maxAge: SESSION_DURATION_MS / 1000,
+    });
 };
 
 export const verifySession = async (token: string): Promise<User | null> => {
