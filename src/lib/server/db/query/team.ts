@@ -230,40 +230,27 @@ const teamCardColumns = {
     rosterCode: rosterTable.code,
 };
 
-type TeamCardRow = {
-    [K in keyof typeof teamCardColumns]: K extends 'seasonNumber' | 'divisionName'
-        ? number | string | null
-        : string
-};
+type TeamCardRow = Awaited<ReturnType<typeof teamCardQuery>>[number];
 
 const toCards = async (rows: TeamCardRow[], locale: Locale): Promise<TeamCard[]> => {
     if (!rows.length) return [];
 
     const [tables, values] = await Promise.all([
-        leagueTables([...new Set(rows.map(row => String(row.leagueUid)))]),
-        teamValues(rows.map(row => String(row.uid))),
+        leagueTables([...new Set(rows.map(row => row.leagueUid))]),
+        teamValues(rows.map(row => row.uid)),
     ]);
 
     return rows.map((row) => {
-        const table = tables.get(String(row.leagueUid));
-        const uid = String(row.uid);
+        const table = tables.get(row.leagueUid);
 
         return {
-            uid,
-            name: String(row.name),
-            coachName: String(row.coachName),
-            owner: String(row.owner),
-            leagueUid: String(row.leagueUid),
-            leagueName: String(row.leagueName),
-            seasonNumber: Number(row.seasonNumber ?? 1),
-            divisionName: row.divisionName === null ? null : String(row.divisionName),
-            roster: rosterLabel(locale, String(row.rosterCode)),
-            rosterCode: String(row.rosterCode),
-            status: row.status as Team['status'],
-            record: table?.records.get(uid) ?? { ...EMPTY_RECORD },
-            rank: table && table.played > 0 ? table.ranks.get(uid) ?? null : null,
+            ...row,
+            seasonNumber: row.seasonNumber ?? 1,
+            roster: rosterLabel(locale, row.rosterCode),
+            record: table?.records.get(row.uid) ?? { ...EMPTY_RECORD },
+            rank: table && table.played > 0 ? table.ranks.get(row.uid) ?? null : null,
             teamCount: table?.teamCount ?? 0,
-            value: values.get(uid) ?? 0,
+            value: values.get(row.uid) ?? 0,
         };
     });
 };
