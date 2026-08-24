@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, rebuild/league-manager]
   pull_request:
 
 jobs:
