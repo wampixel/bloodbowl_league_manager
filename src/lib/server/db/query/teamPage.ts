@@ -172,15 +172,25 @@ export const teamPage = async (
     const totals = new Map<string, MetricTotals>();
     const lines = new Map<string, MatchLine[]>();
 
-    const bump = (team: string) => {
-        if (!totals.has(team)) totals.set(team, emptyMetrics());
-        if (!lines.has(team)) lines.set(team, []);
+    const totalsOf = (team: string): MetricTotals => {
+        const known = totals.get(team);
+        if (known) return known;
+
+        const fresh = emptyMetrics();
+        totals.set(team, fresh);
+        return fresh;
+    };
+
+    const linesOf = (team: string): MatchLine[] => {
+        const known = lines.get(team);
+        if (known) return known;
+
+        const fresh: MatchLine[] = [];
+        lines.set(team, fresh);
+        return fresh;
     };
 
     for (const match of league) {
-        bump(match.home);
-        bump(match.away);
-
         const playedAt = match.playedAt?.getTime() ?? (match.round ?? 0);
 
         const sides = [
@@ -201,13 +211,13 @@ export const teamPage = async (
         ];
 
         for (const side of sides) {
-            const bucket = totals.get(side.team)!;
+            const bucket = totalsOf(side.team);
             bucket.touchdownsFor += side.score;
             bucket.touchdownsAgainst += side.against;
             bucket.casualtiesFor += side.cas;
             bucket.casualtiesAgainst += side.casAgainst;
 
-            lines.get(side.team)!.push({
+            linesOf(side.team).push({
                 teamScore: side.score,
                 opponentScore: side.against,
                 casualties: side.cas,
@@ -217,8 +227,7 @@ export const teamPage = async (
     }
 
     for (const row of performances) {
-        bump(row.team);
-        const bucket = totals.get(row.team)!;
+        const bucket = totalsOf(row.team);
         bucket.completions += row.completions;
         bucket.interceptions += row.interceptions;
     }

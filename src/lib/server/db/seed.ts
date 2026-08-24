@@ -86,7 +86,7 @@ export const seed = async (db: Database) => {
                 .returning();
             roster = inserted[0];
         }
-        if (!roster) continue;
+        if (!roster) throw new Error(`Seed failed: roster ${code} could not be inserted`);
 
         for (const item of players) {
             const { skills, keywords, ...player } = item;
@@ -103,19 +103,20 @@ export const seed = async (db: Database) => {
                 .insert(playerTable)
                 .values({ ...player, roster: roster.uid })
                 .returning();
-            if (!created) {
-                console.error(`Error while adding player ${player.code}`);
-                continue;
-            }
+            if (!created)
+                throw new Error(`Seed failed: player ${player.code} could not be inserted`);
 
-            const skillRows = skills
-                .filter(skill => skillIds.has(skill.code))
-                .map(skill => ({
+            const skillRows = skills.flatMap((skill) => {
+                const skillUid = skillIds.get(skill.code);
+                if (!skillUid) return [];
+
+                return [{
                     player: created.uid,
-                    skill: skillIds.get(skill.code) as string,
+                    skill: skillUid,
                     threshold: skill.threshold ?? null,
                     keyword: skill.keyword ? keywordIds.get(skill.keyword) ?? null : null,
-                }));
+                }];
+            });
             if (skillRows.length > 0)
                 await db.insert(playerToSkillTable).values(skillRows).onConflictDoNothing();
 

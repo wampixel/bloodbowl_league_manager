@@ -114,8 +114,12 @@ export interface AuditItem {
 
 export const TEAM_APPROVAL_PREFIX = 'team:';
 
-const teamOf = (approval: { payload: Record<string, string> | null }): string | null =>
-    approval.payload?.team ?? null;
+const teamOf = (approval: { payload: unknown }): string | null => {
+    const { payload } = approval;
+    if (payload === null || typeof payload !== 'object' || !('team' in payload)) return null;
+
+    return typeof payload.team === 'string' ? payload.team : null;
+};
 
 interface LeagueTeamRow {
     uid: string
