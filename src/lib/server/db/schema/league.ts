@@ -2,6 +2,7 @@ import { relations, sql } from 'drizzle-orm';
 import {
     boolean,
     check,
+    index,
     integer,
     jsonb,
     pgSchema,
@@ -116,6 +117,7 @@ export const teamTable = leagueSchema.table(
         check('team_staff_positive', sql`${table.assistant_coaches} >= 0 AND ${table.cheerleaders} >= 0`),
         check('team_fans_in_range', sql`${table.dedicated_fans} >= 1 AND ${table.dedicated_fans} <= 7`),
         unique('team_league_name').on(table.league, table.name),
+        index('team_owner_idx').on(table.owner),
     ],
 );
 
@@ -193,6 +195,7 @@ export const matchTable = leagueSchema.table(
     table => [
         check('match_distinct_teams', sql`${table.home_team} <> ${table.away_team}`),
         check('match_scores_positive', sql`${table.home_score} >= 0 AND ${table.away_score} >= 0`),
+        index('match_league_status_idx').on(table.league, table.status),
     ],
 );
 
@@ -225,27 +228,35 @@ export const matchPerformanceTable = leagueSchema.table(
     table => [unique('match_performance_unique').on(table.match, table.team_player)],
 );
 
-export const approvalTable = leagueSchema.table('approval', {
-    uid: uuid().defaultRandom().primaryKey(),
-    league: uuid().notNull().references(() => leagueTable.uid, { onDelete: 'cascade' }),
-    type: varchar({ enum: APPROVAL_TYPE }).notNull(),
-    title: varchar({ length: 160 }).notNull(),
-    summary: varchar({ length: 400 }),
-    payload: jsonb().$type<Record<string, string>>(),
-    submitted_by: uuid().notNull().references(() => userTable.uid, { onDelete: 'cascade' }),
-    status: varchar({ enum: APPROVAL_STATUS }).notNull().default('pending'),
-    resolved_by: uuid().references(() => userTable.uid, { onDelete: 'set null' }),
-    resolved_at: timestamp({ withTimezone: true }),
-    created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
-});
+export const approvalTable = leagueSchema.table(
+    'approval',
+    {
+        uid: uuid().defaultRandom().primaryKey(),
+        league: uuid().notNull().references(() => leagueTable.uid, { onDelete: 'cascade' }),
+        type: varchar({ enum: APPROVAL_TYPE }).notNull(),
+        title: varchar({ length: 160 }).notNull(),
+        summary: varchar({ length: 400 }),
+        payload: jsonb().$type<Record<string, string>>(),
+        submitted_by: uuid().notNull().references(() => userTable.uid, { onDelete: 'cascade' }),
+        status: varchar({ enum: APPROVAL_STATUS }).notNull().default('pending'),
+        resolved_by: uuid().references(() => userTable.uid, { onDelete: 'set null' }),
+        resolved_at: timestamp({ withTimezone: true }),
+        created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    },
+    table => [index('approval_league_status_idx').on(table.league, table.status)],
+);
 
-export const auditEntryTable = leagueSchema.table('audit_entry', {
-    uid: uuid().defaultRandom().primaryKey(),
-    league: uuid().notNull().references(() => leagueTable.uid, { onDelete: 'cascade' }),
-    actor: uuid().references(() => userTable.uid, { onDelete: 'set null' }),
-    message: varchar({ length: 256 }).notNull(),
-    created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
-});
+export const auditEntryTable = leagueSchema.table(
+    'audit_entry',
+    {
+        uid: uuid().defaultRandom().primaryKey(),
+        league: uuid().notNull().references(() => leagueTable.uid, { onDelete: 'cascade' }),
+        actor: uuid().references(() => userTable.uid, { onDelete: 'set null' }),
+        message: varchar({ length: 256 }).notNull(),
+        created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    },
+    table => [index('audit_entry_league_idx').on(table.league)],
+);
 
 export const leagueRelations = relations(leagueTable, ({ one, many }) => ({
     ownerAccount: one(userTable, {
