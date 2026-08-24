@@ -1,6 +1,6 @@
 <script module lang="ts">
     export const crumbClass = 'text-help font-semibold text-ink-muted transition-colors '
-      + 'hover:text-accent';
+        + 'hover:text-accent';
 </script>
 
 <script lang="ts">

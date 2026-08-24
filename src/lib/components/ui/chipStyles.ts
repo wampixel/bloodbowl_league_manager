@@ -1,7 +1,7 @@
 export type ChipVariant = 'outline' | 'accent';
 
 const BASE = 'flex-none rounded-badge border px-2.5 py-1.5 text-micro font-semibold '
-  + 'whitespace-nowrap transition-colors';
+    + 'whitespace-nowrap transition-colors';
 
 const VARIANTS: Record<ChipVariant, string> = {
     outline: 'border-hairline-strong text-ink-muted hover:border-accent-edge hover:text-accent',

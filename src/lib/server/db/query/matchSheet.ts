@@ -271,7 +271,7 @@ export const matchSheet = async (
     const levelUps: LevelUpCandidate[] = squad
         .map((player, index) => ({ player, advancements: players[index].advancements }))
         .filter(entry => entry.advancements < MAX_ADVANCEMENTS
-          && entry.player.spp >= advancementCost('primary_random', entry.advancements + 1))
+            && entry.player.spp >= advancementCost('primary_random', entry.advancements + 1))
         .map(entry => ({
             uid: entry.player.uid,
             name: entry.player.name,
@@ -298,7 +298,7 @@ export type HireError = 'squad_full' | 'no_slot' | 'too_poor' | 'unknown_positio
 
 export type HireResult
     = | { hired: true }
-      | { hired: false, reason: HireError };
+        | { hired: false, reason: HireError };
 
 export const hirePlayer = async (
     teamUid: string,

@@ -453,9 +453,9 @@ export const roundSheets = async (
 
 export type LineupError
     = | 'not_playing'
-      | 'locked'
-      | 'squad_size'
-      | 'unavailable_player';
+        | 'locked'
+        | 'squad_size'
+        | 'unavailable_player';
 
 export interface LineupResult {
     submitted: number

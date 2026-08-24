@@ -51,10 +51,10 @@ export interface ApprovalPlayer {
 
 export type StaffKey
     = | 'rerolls'
-      | 'apothecary'
-      | 'cheerleaders'
-      | 'assistantCoaches'
-      | 'dedicatedFans';
+        | 'apothecary'
+        | 'cheerleaders'
+        | 'assistantCoaches'
+        | 'dedicatedFans';
 
 export interface ApprovalStaffLine {
     key: StaffKey

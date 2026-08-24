@@ -86,7 +86,7 @@ export const requireCommissioner = async (
 
 export type OwnedTeamAccess
     = | { owned: true, user: AuthenticatedUser, teamUid: string }
-      | { owned: false };
+        | { owned: false };
 
 export const ownedTeamAccess = async (
     leagueUid: string,

@@ -18,8 +18,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     const isOwner = team.owner === locals.user?.uid;
 
     const rosterVisible = access.role === 'commissioner'
-      || access.league.opponent_rosters_visible
-      || isOwner;
+        || access.league.opponent_rosters_visible
+        || isOwner;
 
     return {
         team,

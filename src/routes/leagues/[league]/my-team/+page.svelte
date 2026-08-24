@@ -350,7 +350,7 @@
                                 size="sm"
                                 variant="secondary"
                                 disabled={!option.affordable
-                                  || sheet.squad.length >= sheet.maxPlayers}
+                                    || sheet.squad.length >= sheet.maxPlayers}
                             >{i18n.t('tHire')}</Button>
                         </form>
                     {:else}

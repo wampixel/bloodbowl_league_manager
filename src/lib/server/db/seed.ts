@@ -32,8 +32,8 @@ const seedSkills = async (db: Database): Promise<Map<string, string>> => {
         if (!current) continue;
 
         const stale = current.type !== skill.type
-          || current.mandatory !== skill.mandatory
-          || current.parameter !== (skill.parameter ?? null);
+            || current.mandatory !== skill.mandatory
+            || current.parameter !== (skill.parameter ?? null);
 
         if (stale)
             await db.update(skillTable)

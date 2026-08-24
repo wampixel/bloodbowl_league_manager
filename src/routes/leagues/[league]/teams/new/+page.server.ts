@@ -119,9 +119,9 @@ export const actions: Actions = {
         const dedicatedFans = readCount(form.get('dedicatedFans'), { fallback: DEDICATED_FANS_START });
 
         if (rerolls === null
-          || assistantCoaches === null
-          || cheerleaders === null
-          || dedicatedFans === null)
+            || assistantCoaches === null
+            || cheerleaders === null
+            || dedicatedFans === null)
             return fail(400, { values, message: t('tStaffLimitError') });
 
         const staff: StaffChoice = {

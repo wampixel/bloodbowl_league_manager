@@ -38,7 +38,7 @@ export const roundRobin = (teamUids: string[]): Pairing[] => {
             const leftBalance = balance.get(left) ?? 0;
             const rightBalance = balance.get(right) ?? 0;
             const swap = leftBalance > rightBalance
-              || (leftBalance === rightBalance && round % 2 === 0);
+                || (leftBalance === rightBalance && round % 2 === 0);
             const home = swap ? right : left;
             const away = swap ? left : right;
 
@@ -81,10 +81,10 @@ export const kickoffInstant = (
     const local = new Date(Date.UTC(year, month - 1, day, hour, minute));
 
     if (local.getUTCFullYear() !== year
-      || local.getUTCMonth() !== month - 1
-      || local.getUTCDate() !== day
-      || local.getUTCHours() !== hour
-      || local.getUTCMinutes() !== minute)
+        || local.getUTCMonth() !== month - 1
+        || local.getUTCDate() !== day
+        || local.getUTCHours() !== hour
+        || local.getUTCMinutes() !== minute)
         return null;
 
     return new Date(local.getTime() + offsetMinutes * 60_000);

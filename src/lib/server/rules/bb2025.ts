@@ -20,11 +20,11 @@ export const MAX_CHEERLEADERS = 12;
 
 export type SppAction
     = | 'completion'
-      | 'deflection'
-      | 'interception'
-      | 'casualty'
-      | 'touchdown'
-      | 'mvp';
+        | 'deflection'
+        | 'interception'
+        | 'casualty'
+        | 'touchdown'
+        | 'mvp';
 
 export const SPP_STANDARD: Record<SppAction, number> = {
     completion: 1,
@@ -43,10 +43,10 @@ export const SPP_BRAWLIN_BRUTES: Record<SppAction, number> = {
 
 export type AdvancementKind
     = | 'primary_random'
-      | 'primary_chosen'
-      | 'secondary_random'
-      | 'secondary_chosen'
-      | 'characteristic';
+        | 'primary_chosen'
+        | 'secondary_random'
+        | 'secondary_chosen'
+        | 'characteristic';
 
 const ADVANCEMENT_COSTS: Record<AdvancementKind, readonly number[]> = {
     primary_random: [3, 4, 6, 8, 10, 15],
@@ -92,11 +92,11 @@ export const sppReward = (
 ): number => {
     const table = options.brawlinBrutes ? SPP_BRAWLIN_BRUTES : SPP_STANDARD;
     return (tally.completions ?? 0) * table.completion
-      + (tally.deflections ?? 0) * table.deflection
-      + (tally.interceptions ?? 0) * table.interception
-      + (tally.casualties ?? 0) * table.casualty
-      + (tally.touchdowns ?? 0) * table.touchdown
-      + (tally.mvp ? table.mvp : 0);
+        + (tally.deflections ?? 0) * table.deflection
+        + (tally.interceptions ?? 0) * table.interception
+        + (tally.casualties ?? 0) * table.casualty
+        + (tally.touchdowns ?? 0) * table.touchdown
+        + (tally.mvp ? table.mvp : 0);
 };
 
 export const advancementCost = (kind: AdvancementKind, advancementNumber: number): number => {
@@ -145,9 +145,9 @@ export interface TeamValueInput {
 export const teamValue = (team: TeamValueInput): number => {
     const squad = team.players.reduce((total, player) => total + playerValue(player), 0);
     const staff = team.rerolls * team.rerollCost
-      + (team.apothecary ? APOTHECARY_COST : 0)
-      + team.assistantCoaches * ASSISTANT_COACH_COST
-      + team.cheerleaders * CHEERLEADER_COST;
+        + (team.apothecary ? APOTHECARY_COST : 0)
+        + team.assistantCoaches * ASSISTANT_COACH_COST
+        + team.cheerleaders * CHEERLEADER_COST;
     const fans = DEDICATED_FANS_IN_TEAM_VALUE
         ? Math.max(0, team.dedicatedFans - DEDICATED_FANS_START) * DEDICATED_FANS_COST
         : 0;
@@ -200,9 +200,9 @@ export const canBeFielded = (player: PlayerCondition): boolean =>
 
 export type TeamBuildError
     = | 'position_limit'
-      | 'squad_size'
-      | 'staff_limit'
-      | 'over_budget';
+        | 'squad_size'
+        | 'staff_limit'
+        | 'over_budget';
 
 export interface TeamBuildOptions {
     requireFullSquad?: boolean
@@ -232,7 +232,7 @@ export const validateTeamBuild = (
         return 'staff_limit';
     if (staff.cheerleaders < 0 || staff.cheerleaders > MAX_CHEERLEADERS) return 'staff_limit';
     if (staff.dedicatedFans < DEDICATED_FANS_START
-      || staff.dedicatedFans > DEDICATED_FANS_MAX_AT_CREATION) return 'staff_limit';
+        || staff.dedicatedFans > DEDICATED_FANS_MAX_AT_CREATION) return 'staff_limit';
     if (staff.apothecary && options.apothecaryAllowed === false) return 'staff_limit';
 
     if (squadCost(entries) + staffCost(staff) > STARTING_TREASURY) return 'over_budget';

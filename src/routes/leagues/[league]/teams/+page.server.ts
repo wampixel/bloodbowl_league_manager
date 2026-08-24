@@ -18,8 +18,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     return {
         role: access.role,
         canCreateTeam: Boolean(locals.user)
-          && !owned
-          && (access.isMember || access.league.join_mode === 'open'),
+            && !owned
+            && (access.isMember || access.league.join_mode === 'open'),
         teams,
         pending,
     };

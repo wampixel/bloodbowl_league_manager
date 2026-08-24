@@ -281,7 +281,7 @@ export const PLAYER_NAME_MAX = 60;
 
 export type RenameResult
     = | { renamed: true, changed: number }
-      | { renamed: false, reason: 'not_owner' };
+        | { renamed: false, reason: 'not_owner' };
 
 export const renameTeamPlayers = async (
     teamUid: string,
@@ -382,7 +382,7 @@ export const listTeamsByLeague = async (
 
     const cards = await toCards(rows, locale);
     return cards.sort((a, b) => (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER)
-      || a.name.localeCompare(b.name, locale));
+        || a.name.localeCompare(b.name, locale));
 };
 
 export const listPendingTeamsByLeague = async (
@@ -450,7 +450,7 @@ export interface CreateTeamInput {
 
 export type CreateTeamResult
     = | { created: true, uid: string }
-      | { created: false, reason: 'already_owns' };
+        | { created: false, reason: 'already_owns' };
 
 export const createTeam = async (input: CreateTeamInput): Promise<CreateTeamResult> =>
     db.transaction(async (tx) => {
