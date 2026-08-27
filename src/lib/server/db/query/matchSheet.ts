@@ -14,11 +14,15 @@ import {
 import { teamValues } from './team';
 import { positionLabel, ruleDescription, skillLabel } from '$lib/server/rules/labels';
 import {
+    JOURNEYMAN_LONER,
+    JOURNEYMAN_SKILL,
     MAX_ADVANCEMENTS,
     MAX_PLAYERS,
     MIN_PLAYERS,
     advancementCost,
     canBeFielded,
+    isJourneymanPosition,
+    journeymenNeeded,
 } from '$lib/server/rules/bb2025';
 
 import type { Locale } from '$lib/i18n';
@@ -42,6 +46,17 @@ export interface SquadPlayer {
     spp: number
     status: PlayerStatus
     selectable: boolean
+    journeyman: boolean
+}
+
+export interface JourneymanOption {
+    position: string
+    label: string
+}
+
+export interface JourneymenNeed {
+    needed: number
+    options: JourneymanOption[]
 }
 
 export interface RecruitOption {
@@ -69,6 +84,7 @@ export interface MatchSheet {
     squad: SquadPlayer[]
     recruits: RecruitOption[]
     levelUps: LevelUpCandidate[]
+    journeymen: JourneymenNeed
     minPlayers: number
     maxPlayers: number
 }
@@ -148,6 +164,7 @@ export const matchSheet = async (
                 dead: teamPlayerTable.dead,
                 niggling: teamPlayerTable.niggling,
                 missingNextGame: teamPlayerTable.missing_next_game,
+                journeyman: teamPlayerTable.journeyman,
                 ma: teamPlayerTable.ma_bonus,
                 st: teamPlayerTable.st_bonus,
                 ag: teamPlayerTable.ag_bonus,
@@ -255,6 +272,7 @@ export const matchSheet = async (
             spp: player.spp,
             status: statusOf(player),
             selectable: canBeFielded(player),
+            journeyman: player.journeyman,
         };
     });
 
@@ -280,6 +298,16 @@ export const matchSheet = async (
             nextCost: advancementCost('primary_random', entry.advancements + 1),
         }));
 
+    const journeymen: JourneymenNeed = {
+        needed: journeymenNeeded(squad.filter(player => player.selectable).length, squad.length),
+        options: positions
+            .filter(position => isJourneymanPosition(position.quantity))
+            .map(position => ({
+                position: position.uid,
+                label: positionLabel(locale, position.code),
+            })),
+    };
+
     return {
         teamName: team.name,
         roster: team.rosterCode,
@@ -289,6 +317,7 @@ export const matchSheet = async (
         squad,
         recruits,
         levelUps,
+        journeymen,
         minPlayers: MIN_PLAYERS,
         maxPlayers: MAX_PLAYERS,
     };
@@ -347,4 +376,80 @@ export const hirePlayer = async (
             .where(eq(teamTable.uid, teamUid));
 
         return { hired: true };
+    });
+
+export type JourneymanError = 'not_short' | 'squad_full' | 'unknown_position';
+
+export type JourneymanResult
+    = | { taken: true, count: number }
+        | { taken: false, reason: JourneymanError };
+
+export const takeOnJourneymen = async (
+    teamUid: string,
+    owner: string,
+    positionUid: string,
+): Promise<JourneymanResult> =>
+    db.transaction(async (tx) => {
+        const team = await tx.query.teamTable.findFirst({
+            where: and(eq(teamTable.uid, teamUid), eq(teamTable.owner, owner)),
+        });
+
+        if (!team) return { taken: false, reason: 'unknown_position' };
+
+        const position = await tx.query.playerTable.findFirst({
+            where: and(eq(playerTable.uid, positionUid), eq(playerTable.roster, team.roster)),
+        });
+
+        if (!position || !isJourneymanPosition(position.quantity))
+            return { taken: false, reason: 'unknown_position' };
+
+        const roster = await tx
+            .select({
+                number: teamPlayerTable.number,
+                dead: teamPlayerTable.dead,
+                missingNextGame: teamPlayerTable.missing_next_game,
+            })
+            .from(teamPlayerTable)
+            .where(eq(teamPlayerTable.team, teamUid));
+
+        const count = journeymenNeeded(roster.filter(canBeFielded).length, roster.length);
+
+        if (count === 0)
+            return {
+                taken: false,
+                reason: roster.length >= MAX_PLAYERS ? 'squad_full' : 'not_short',
+            };
+
+        const loner = await tx.query.skillTable.findFirst({
+            where: eq(skillTable.code, JOURNEYMAN_SKILL),
+        });
+
+        if (!loner) throw new Error(`the ${JOURNEYMAN_SKILL} skill is missing from the rules data`);
+
+        const used = new Set(roster.map(player => player.number));
+        const numbers: number[] = [];
+
+        for (let number = 1; numbers.length < count; number += 1) {
+            if (!used.has(number)) numbers.push(number);
+        }
+
+        const created = await tx
+            .insert(teamPlayerTable)
+            .values(numbers.map(number => ({
+                team: teamUid,
+                position: positionUid,
+                name: '',
+                number,
+                journeyman: true,
+            })))
+            .returning({ uid: teamPlayerTable.uid });
+
+        await tx.insert(teamPlayerSkillTable).values(created.map(player => ({
+            team_player: player.uid,
+            skill: loner.uid,
+            threshold: JOURNEYMAN_LONER,
+            source: 'journeyman' as const,
+        })));
+
+        return { taken: true, count };
     });

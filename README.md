@@ -92,3 +92,4 @@ Le déploiement demandera un [adaptateur](https://svelte.dev/docs/kit/adapters) 
 ## Documentation
 
 - [`CLAUDE.md`](CLAUDE.md) — architecture, conventions et pièges du projet.
+- [`docs/journeymen.md`](docs/journeymen.md) — complétion d'un effectif incomplet et limites actuelles.

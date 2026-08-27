@@ -1,12 +1,12 @@
 import { fail } from '@sveltejs/kit';
 
 import { translator } from '$lib/i18n';
-import { hirePlayer, matchSheet } from '$lib/server/db/query/matchSheet';
+import { hirePlayer, matchSheet, takeOnJourneymen } from '$lib/server/db/query/matchSheet';
 import { nextFixture, submitLineup } from '$lib/server/db/query/match';
 import { ownedTeamAccess } from '$lib/server/guards';
 
 import type { Actions, PageServerLoad } from './$types';
-import type { HireError } from '$lib/server/db/query/matchSheet';
+import type { HireError, JourneymanError } from '$lib/server/db/query/matchSheet';
 import type { LineupError } from '$lib/server/db/query/match';
 import type { TranslationKey } from '$lib/i18n';
 
@@ -15,6 +15,12 @@ const HIRE_ERRORS: Record<HireError, TranslationKey> = {
     no_slot: 'tHireNoSlot',
     too_poor: 'tHireTooPoor',
     unknown_position: 'tHireUnknown',
+};
+
+const JOURNEYMAN_ERRORS: Record<JourneymanError, TranslationKey> = {
+    not_short: 'tJourneymenNotShort',
+    squad_full: 'tHireSquadFull',
+    unknown_position: 'tJourneymenUnknown',
 };
 
 const LINEUP_ERRORS: Record<LineupError, TranslationKey> = {
@@ -57,6 +63,27 @@ export const actions: Actions = {
             });
 
         return { message: t('tHired', { position: label }) };
+    },
+
+    journeymen: async ({ params, request, locals }) => {
+        const t = translator(locals);
+
+        const access = await ownedTeamAccess(params.league, locals);
+        if (!access.owned)
+            return fail(404, { message: t('tNoTeamInLeague') });
+
+        const { user, teamUid } = access;
+        const form = await request.formData();
+        const position = String(form.get('position') ?? '');
+
+        const result = await takeOnJourneymen(teamUid, user.uid, position);
+
+        if (!result.taken)
+            return fail(400, {
+                message: t(JOURNEYMAN_ERRORS[result.reason]),
+            });
+
+        return { message: t('tJourneymenTaken', { count: result.count }) };
     },
 
     submit: async ({ params, request, locals }) => {

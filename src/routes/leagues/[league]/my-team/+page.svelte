@@ -11,6 +11,7 @@
     import FormMessage from '$lib/components/ui/formMessage.svelte';
     import ListRow from '$lib/components/ui/listRow.svelte';
     import PageTitle from '$lib/components/ui/pageTitle.svelte';
+    import SelectMenu from '$lib/components/ui/selectMenu.svelte';
     import StatusBadge from '$lib/components/ui/statusBadge.svelte';
     import TableHead from '$lib/components/ui/tableHead.svelte';
     import PositionStats from '$lib/components/positionStats.svelte';
@@ -46,6 +47,10 @@
 
     let overrides = $state<Record<string, boolean>>({});
     let openSkill = $state<string | null>(null);
+    let journeymanChoice = $state('');
+
+    let journeymanOptions = $derived(sheet?.journeymen.options ?? []);
+    let journeymanPosition = $derived(journeymanChoice || journeymanOptions[0]?.position || '');
 
     let defaults = $derived.by(() => {
         const submitted = new Set(fixture?.lineup ?? []);
@@ -158,6 +163,55 @@
             </div>
         </Card>
 
+        {#if sheet.journeymen.needed > 0 && journeymanOptions.length}
+            <Card
+                title={i18n.t('tJourneymen')}
+                padded={false}
+                class="border-warn/40"
+            >
+                {#snippet actions()}
+                    <StatusBadge
+                        label={i18n.t('tJourneymenCount', { count: sheet.journeymen.needed })}
+                        tone="warn"
+                    />
+                {/snippet}
+
+                <form
+                    method="POST"
+                    action="?/journeymen"
+                    use:enhance
+                    class="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5"
+                >
+                    <p class="min-w-55 flex-1 text-note text-ink-muted">
+                        {i18n.t('tJourneymenRule', {
+                            count: sheet.journeymen.needed,
+                            min: sheet.minPlayers,
+                        })}
+                    </p>
+
+                    <input type="hidden" name="position" value={journeymanPosition} />
+
+                    {#if journeymanOptions.length > 1}
+                        <SelectMenu
+                            options={journeymanOptions.map(option => ({
+                                value: option.position,
+                                label: option.label,
+                            }))}
+                            value={journeymanPosition}
+                            onchange={next => (journeymanChoice = next)}
+                            label={i18n.t('tJourneymenProfile')}
+                        />
+                    {:else}
+                        <span class="text-label font-semibold text-ink">
+                            {journeymanOptions[0].label}
+                        </span>
+                    {/if}
+
+                    <Button size="sm">{i18n.t('tJourneymenTake')}</Button>
+                </form>
+            </Card>
+        {/if}
+
         <Card title={i18n.t('tAvailability')} padded={false}>
             {#snippet actions()}
                 <StatusBadge
@@ -202,7 +256,7 @@
                                 {player.name}
                             </p>
                             <p class="mt-0.5 truncate text-note text-ink-faint">
-                                {player.position} · LV {player.level}<span
+                                {player.position} · LV {player.level}{#if player.journeyman} · {i18n.t('tJourneyman')}{/if}<span
                                     class="lg:hidden"
                                 > · {player.spp} SPP</span>
                             </p>

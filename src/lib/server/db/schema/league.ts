@@ -34,6 +34,7 @@ export const SKILL_SOURCE = [
     'primary_chosen',
     'secondary_random',
     'secondary_chosen',
+    'journeyman',
 ] as const;
 export const MATCH_KIND = ['league', 'playoff', 'friendly'] as const;
 export const MATCH_STATUS = ['scheduled', 'played'] as const;
@@ -149,6 +150,7 @@ export const teamPlayerTable = leagueSchema.table(
         missing_next_game: boolean().notNull().default(false),
         niggling: smallint().notNull().default(0),
         dead: boolean().notNull().default(false),
+        journeyman: boolean().notNull().default(false),
         created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
     },
     table => [

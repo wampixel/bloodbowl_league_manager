@@ -18,6 +18,10 @@ export const MAX_REROLLS = 8;
 export const MAX_ASSISTANT_COACHES = 12;
 export const MAX_CHEERLEADERS = 12;
 
+export const JOURNEYMAN_POSITION_MIN_QUANTITY = 12;
+export const JOURNEYMAN_SKILL = 'loner';
+export const JOURNEYMAN_LONER = 4;
+
 export type SppAction
     = | 'completion'
         | 'deflection'
@@ -197,6 +201,12 @@ export interface PlayerCondition {
 
 export const canBeFielded = (player: PlayerCondition): boolean =>
     !player.dead && !player.missingNextGame;
+
+export const isJourneymanPosition = (positionQuantity: number): boolean =>
+    positionQuantity >= JOURNEYMAN_POSITION_MIN_QUANTITY;
+
+export const journeymenNeeded = (available: number, rosterSize: number): number =>
+    Math.max(0, Math.min(MIN_PLAYERS - available, MAX_PLAYERS - rosterSize));
 
 export type TeamBuildError
     = | 'position_limit'

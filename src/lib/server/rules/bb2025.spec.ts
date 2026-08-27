@@ -4,10 +4,15 @@ import {
     APOTHECARY_COST,
     DEDICATED_FANS_CAP,
     DEDICATED_FANS_START,
+    MAX_PLAYERS,
+    MIN_PLAYERS,
     STARTING_TREASURY,
     advancementCost,
     advancementTeamValue,
     dedicatedFansAfter,
+    canBeFielded,
+    isJourneymanPosition,
+    journeymenNeeded,
     playerValue,
     rerollCostFor,
     spentGold,
@@ -254,5 +259,47 @@ describe('validateTeamBuild', () => {
             noStaff,
             full,
         )).toBeNull();
+    });
+});
+
+describe('canBeFielded', () => {
+    it('keeps out the dead and the players missing the next game', () => {
+        expect(canBeFielded({ dead: false, missingNextGame: false })).toBe(true);
+        expect(canBeFielded({ dead: true, missingNextGame: false })).toBe(false);
+        expect(canBeFielded({ dead: false, missingNextGame: true })).toBe(false);
+    });
+});
+
+describe('isJourneymanPosition', () => {
+    it('accepts the positions a roster offers by the dozen', () => {
+        expect(isJourneymanPosition(12)).toBe(true);
+        expect(isJourneymanPosition(16)).toBe(true);
+    });
+
+    it('rejects the limited positions', () => {
+        expect(isJourneymanPosition(11)).toBe(false);
+        expect(isJourneymanPosition(4)).toBe(false);
+        expect(isJourneymanPosition(1)).toBe(false);
+    });
+});
+
+describe('journeymenNeeded', () => {
+    it('fills the squad up to the minimum', () => {
+        expect(journeymenNeeded(9, 9)).toBe(2);
+        expect(journeymenNeeded(1, 1)).toBe(10);
+    });
+
+    it('asks for none once the minimum is met', () => {
+        expect(journeymenNeeded(MIN_PLAYERS, MIN_PLAYERS)).toBe(0);
+        expect(journeymenNeeded(MAX_PLAYERS, MAX_PLAYERS)).toBe(0);
+    });
+
+    it('counts the unavailable players as gaps to fill', () => {
+        expect(journeymenNeeded(8, 13)).toBe(3);
+    });
+
+    it('never pushes the squad past its maximum', () => {
+        expect(journeymenNeeded(4, MAX_PLAYERS)).toBe(0);
+        expect(journeymenNeeded(6, 15)).toBe(1);
     });
 });

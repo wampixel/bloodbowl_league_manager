@@ -26,5 +26,6 @@ vite.config.ts.timestamp-*
 # Coverage
 coverage/
 
-# Docs
-docs/
+# Docs — plans de travail ignorés, documentation de fonctionnalité versionnée
+docs/*
+!docs/journeymen.md
