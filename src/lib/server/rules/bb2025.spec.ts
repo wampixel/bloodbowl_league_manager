@@ -11,7 +11,10 @@ import {
     advancementTeamValue,
     dedicatedFansAfter,
     canBeFielded,
+    canWorsen,
+    casualtyEffect,
     isJourneymanPosition,
+    isRatedUpwards,
     journeymenNeeded,
     playerValue,
     rerollCostFor,
@@ -301,5 +304,50 @@ describe('journeymenNeeded', () => {
     it('never pushes the squad past its maximum', () => {
         expect(journeymenNeeded(4, MAX_PLAYERS)).toBe(0);
         expect(journeymenNeeded(6, 15)).toBe(1);
+    });
+});
+
+describe('casualtyEffect', () => {
+    it('lets a badly hurt player take the field again', () => {
+        expect(casualtyEffect('badly_hurt'))
+            .toEqual({ missNextGame: false, niggling: 0, lastingInjury: false, dead: false });
+    });
+
+    it('benches a seriously hurt player for one game', () => {
+        expect(casualtyEffect('seriously_hurt').missNextGame).toBe(true);
+        expect(casualtyEffect('seriously_hurt').niggling).toBe(0);
+    });
+
+    it('adds a niggling injury on a serious one', () => {
+        expect(casualtyEffect('serious_injury'))
+            .toEqual({ missNextGame: true, niggling: 1, lastingInjury: false, dead: false });
+    });
+
+    it('marks a lasting injury as needing a characteristic', () => {
+        expect(casualtyEffect('lasting_injury').lastingInjury).toBe(true);
+    });
+
+    it('takes a dead player out for good, without benching him first', () => {
+        expect(casualtyEffect('dead'))
+            .toEqual({ missNextGame: false, niggling: 0, lastingInjury: false, dead: true });
+    });
+});
+
+describe('canWorsen', () => {
+    it('lowers the characteristics rated downwards until their floor', () => {
+        expect([canWorsen('ma', 6), canWorsen('ma', 1)]).toEqual([true, false]);
+        expect([canWorsen('st', 3), canWorsen('st', 1)]).toEqual([true, false]);
+        expect([canWorsen('av', 9), canWorsen('av', 3)]).toEqual([true, false]);
+    });
+
+    it('raises the target numbers until they reach six', () => {
+        expect([canWorsen('ag', 3), canWorsen('ag', 6)]).toEqual([true, false]);
+        expect([canWorsen('pa', 4), canWorsen('pa', 6)]).toEqual([true, false]);
+    });
+
+    it('tells apart the two ratings', () => {
+        expect([isRatedUpwards('ag'), isRatedUpwards('pa')]).toEqual([true, true]);
+        expect([isRatedUpwards('ma'), isRatedUpwards('st'), isRatedUpwards('av')])
+            .toEqual([false, false, false]);
     });
 });

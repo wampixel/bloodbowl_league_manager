@@ -62,7 +62,9 @@ const ADVANCEMENT_COSTS: Record<AdvancementKind, readonly number[]> = {
 
 export const MAX_ADVANCEMENTS = 6;
 
-export type Characteristic = 'ma' | 'st' | 'ag' | 'pa' | 'av';
+export const CHARACTERISTIC = ['ma', 'st', 'ag', 'pa', 'av'] as const;
+
+export type Characteristic = (typeof CHARACTERISTIC)[number];
 
 const CHARACTERISTIC_TEAM_VALUE: Record<Characteristic, number> = {
     ma: 20_000,
@@ -201,6 +203,54 @@ export interface PlayerCondition {
 
 export const canBeFielded = (player: PlayerCondition): boolean =>
     !player.dead && !player.missingNextGame;
+
+export const CASUALTY_OUTCOME = [
+    'badly_hurt',
+    'seriously_hurt',
+    'serious_injury',
+    'lasting_injury',
+    'dead',
+] as const;
+
+export type CasualtyOutcome = (typeof CASUALTY_OUTCOME)[number];
+
+export interface CasualtyEffect {
+    missNextGame: boolean
+    niggling: number
+    lastingInjury: boolean
+    dead: boolean
+}
+
+const CASUALTY_EFFECTS: Record<CasualtyOutcome, CasualtyEffect> = {
+    badly_hurt: { missNextGame: false, niggling: 0, lastingInjury: false, dead: false },
+    seriously_hurt: { missNextGame: true, niggling: 0, lastingInjury: false, dead: false },
+    serious_injury: { missNextGame: true, niggling: 1, lastingInjury: false, dead: false },
+    lasting_injury: { missNextGame: true, niggling: 0, lastingInjury: true, dead: false },
+    dead: { missNextGame: false, niggling: 0, lastingInjury: false, dead: true },
+};
+
+export const casualtyEffect = (outcome: CasualtyOutcome): CasualtyEffect =>
+    CASUALTY_EFFECTS[outcome];
+
+export const LASTING_INJURY_PENALTY = 1;
+
+const CHARACTERISTIC_WORST: Record<Characteristic, number> = {
+    ma: 1,
+    st: 1,
+    ag: 6,
+    pa: 6,
+    av: 3,
+};
+
+const RATED_UPWARDS: Characteristic[] = ['ag', 'pa'];
+
+export const isRatedUpwards = (characteristic: Characteristic): boolean =>
+    RATED_UPWARDS.includes(characteristic);
+
+export const canWorsen = (characteristic: Characteristic, current: number): boolean =>
+    isRatedUpwards(characteristic)
+        ? current < CHARACTERISTIC_WORST[characteristic]
+        : current > CHARACTERISTIC_WORST[characteristic];
 
 export const isJourneymanPosition = (positionQuantity: number): boolean =>
     positionQuantity >= JOURNEYMAN_POSITION_MIN_QUANTITY;

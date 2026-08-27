@@ -29,3 +29,4 @@ coverage/
 # Docs — plans de travail ignorés, documentation de fonctionnalité versionnée
 docs/*
 !docs/journeymen.md
+!docs/match-result.md

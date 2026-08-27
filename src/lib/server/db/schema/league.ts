@@ -14,6 +14,8 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import {
+    CASUALTY_OUTCOME,
+    CHARACTERISTIC,
     DEDICATED_FANS_CAP,
     DEDICATED_FANS_START,
     MAX_ADVANCEMENTS,
@@ -37,7 +39,7 @@ export const SKILL_SOURCE = [
     'journeyman',
 ] as const;
 export const MATCH_KIND = ['league', 'playoff', 'friendly'] as const;
-export const MATCH_STATUS = ['scheduled', 'played'] as const;
+export const MATCH_STATUS = ['scheduled', 'reported', 'played'] as const;
 export const APPROVAL_TYPE = ['roster', 'transfer', 'result', 'sanction'] as const;
 export const APPROVAL_STATUS = ['pending', 'approved', 'rejected'] as const;
 
@@ -202,6 +204,10 @@ export const matchTable = leagueSchema.table(
         away_fans: smallint().notNull().default(0),
         home_winnings: integer().notNull().default(0),
         away_winnings: integer().notNull().default(0),
+        home_fans_roll: smallint(),
+        away_fans_roll: smallint(),
+        home_no_stalling: boolean().notNull().default(true),
+        away_no_stalling: boolean().notNull().default(true),
         status: varchar({ enum: MATCH_STATUS }).notNull().default('scheduled'),
         home_confirmed: boolean().notNull().default(false),
         away_confirmed: boolean().notNull().default(false),
@@ -212,6 +218,11 @@ export const matchTable = leagueSchema.table(
     table => [
         check('match_distinct_teams', sql`${table.home_team} <> ${table.away_team}`),
         check('match_scores_positive', sql`${table.home_score} >= 0 AND ${table.away_score} >= 0`),
+        check(
+            'match_fans_rolls_are_dice',
+            sql`(${table.home_fans_roll} IS NULL OR (${table.home_fans_roll} >= 1 AND ${table.home_fans_roll} <= 6))
+                AND (${table.away_fans_roll} IS NULL OR (${table.away_fans_roll} >= 1 AND ${table.away_fans_roll} <= 6))`,
+        ),
         index('match_league_status_idx').on(table.league, table.status),
     ],
 );
@@ -241,8 +252,16 @@ export const matchPerformanceTable = leagueSchema.table(
         touchdowns: smallint().notNull().default(0),
         mvp: boolean().notNull().default(false),
         spp_earned: smallint().notNull().default(0),
+        casualty: varchar({ enum: CASUALTY_OUTCOME }),
+        lasting_injury: varchar({ enum: CHARACTERISTIC }),
     },
-    table => [unique('match_performance_unique').on(table.match, table.team_player)],
+    table => [
+        unique('match_performance_unique').on(table.match, table.team_player),
+        check(
+            'match_performance_lasting_injury_needs_casualty',
+            sql`${table.lasting_injury} IS NULL OR ${table.casualty} = 'lasting_injury'`,
+        ),
+    ],
 );
 
 export const approvalTable = leagueSchema.table(

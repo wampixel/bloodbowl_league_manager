@@ -341,6 +341,13 @@
                         label={i18n.t('tSheetOnFile', { count: fixture.lineup.length })}
                         tone="positive"
                     />
+                    <a
+                        href={resolve('/leagues/[league]/matches/[match]/result', {
+                            league,
+                            match: fixture.matchUid,
+                        })}
+                        class={buttonClass('secondary', 'sm')}
+                    >{i18n.t('tReportResult')}</a>
                 {/if}
             </form>
         </Card>

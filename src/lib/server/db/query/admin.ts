@@ -14,6 +14,7 @@ import {
     userTable,
 } from '../schema';
 import { listPendingTeamsByLeague, teamValues } from './team';
+import { applyMatchResult } from './matchResult';
 import { writeAudit } from './audit';
 import { positionLabel, rosterLabel, ruleDescription, skillLabel } from '$lib/server/rules/labels';
 import {
@@ -119,6 +120,13 @@ const teamOf = (approval: { payload: unknown }): string | null => {
     if (payload === null || typeof payload !== 'object' || !('team' in payload)) return null;
 
     return typeof payload.team === 'string' ? payload.team : null;
+};
+
+const matchOf = (approval: { payload: unknown }): string | null => {
+    const { payload } = approval;
+    if (payload === null || typeof payload !== 'object' || !('match' in payload)) return null;
+
+    return typeof payload.match === 'string' ? payload.match : null;
 };
 
 interface LeagueTeamRow {
@@ -577,6 +585,10 @@ const resolveApproval = async (
                 .update(teamTable)
                 .set({ status: approved ? 'active' : 'draft' })
                 .where(and(eq(teamTable.uid, team), eq(teamTable.league, leagueUid)));
+
+        const match = matchOf(approval);
+        if (approval.type === 'result' && match)
+            await applyMatchResult(tx, match, approved);
 
         await writeAudit(tx, leagueUid, commissioner, message(approval.title));
 

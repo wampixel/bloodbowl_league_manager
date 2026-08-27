@@ -28,10 +28,12 @@ la liste des joueurs l'affiche à côté du poste.
 
 ## Limites connues
 
-- **Pas de séquence d'après-match.** L'application ne clôture aucun match : les journeymen créés
-  restent donc dans l'effectif. Leur départ, et leur recrutement définitif contre leur coût, viendront
-  avec l'après-match.
-- **Ils comptent dans la valeur d'équipe**, à leur coût de poste. C'est le comportement de la CTV,
-  celle qui sert aux coups de pouce ; l'application n'a pas encore de valeur d'équipe distincte.
+- **Ils partent à la validation du résultat.** La séquence d'après-match les supprime des deux
+  équipes, et la cascade emporte leurs lignes de composition et de performance. Voir
+  [`match-result.md`](match-result.md). Leur recrutement définitif contre leur coût n'existe pas :
+  un journeyman qu'on voulait garder est perdu.
+- **Ils comptent dans la valeur d'équipe** tant qu'ils sont là, à leur coût de poste. C'est le
+  comportement de la CTV, celle qui sert aux coups de pouce ; l'application n'a pas encore de valeur
+  d'équipe distincte.
 - **Seize joueurs maximum.** La numérotation est bornée à seize en base, donc un effectif déjà plein
   de joueurs indisponibles ne recevra pas de journeyman au-delà de cette limite.
