@@ -81,7 +81,7 @@
     />
 {/snippet}
 
-<form method="POST" use:enhance class="flex max-w-205 flex-col gap-5">
+<form method="POST" use:enhance class="mx-auto flex w-full max-w-205 flex-col gap-5">
     <PageTitle
         title={i18n.t('createLeague')}
         kicker={i18n.t('tCreateLeagueKicker')}
