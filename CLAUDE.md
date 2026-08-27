@@ -41,7 +41,7 @@ Flux type : `+page.server.ts` → guard → fonction de `db/query/` → DTO → 
 
 - **DB** : tables `xxxTable`, colonnes en `snake_case`, PK `uid` (`uuid().defaultRandom()`), `check()` pour les bornes, `relations()` déclarées, types exportés via `$inferSelect` / `$inferInsert`.
 - **Erreurs métier** : la route mappe l'union discriminée renvoyée par la query vers une `TranslationKey`, puis `fail(400, …)`.
-- **i18n** : toute chaîne visible passe par `useI18n().t(key)` (client) ou `translate(locals.locale, key)` (serveur). Une clé ajoutée dans `en.json` doit l'être dans `fr.json` — `TranslationKey` dérive de `en.json`, donc un oubli côté `fr` affiche l'anglais sans casser le build. Tout travail sur ces deux dictionnaires (~28k de JSON) passe par l'agent `i18n-sync`.
+- **i18n** : toute chaîne visible passe par `useI18n().t(key)` (client) ou `translate(locals.locale, key)` (serveur). Une clé ajoutée dans `en.json` doit l'être dans `fr.json` — `TranslationKey` dérive de `en.json`, donc un oubli côté `fr` affiche l'anglais sans casser le build. Tout travail sur ces deux dictionnaires (~28k de JSON) passe par l'agent `i18n-sync`. Une valeur peut être une chaîne ou un objet de formes pluriel (`{ zero?, one, other }`, `other` obligatoire) choisi par `Intl.PluralRules` sur le paramètre `count` ; on ne convertit que les clés dont le texte varie réellement.
 - **Tailwind v4** : pas de `tailwind.config`, le thème est dans `@theme` de `src/routes/layout.css`.
 
 ## Pièges

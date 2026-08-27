@@ -29,6 +29,25 @@ describe('translate', () => {
     it('returns the key itself when no dictionary has it', () => {
         expect(translate('fr', UNKNOWN_KEY)).toBe('tNoSuchKey');
     });
+
+    it('picks the plural form matching the count', () => {
+        expect([
+            translate('en', 'tSlotsLeft', { count: 1 }),
+            translate('en', 'tSlotsLeft', { count: 3 }),
+        ]).toEqual(['1 slot left', '3 slots left']);
+    });
+
+    it('keeps the french singular at zero', () => {
+        expect([
+            translate('fr', 'tSlotsLeft', { count: 0 }),
+            translate('fr', 'tSlotsLeft', { count: 1 }),
+            translate('fr', 'tSlotsLeft', { count: 2 }),
+        ]).toEqual(['0 place restante', '1 place restante', '2 places restantes']);
+    });
+
+    it('falls back on the plural form when no count is given', () => {
+        expect(translate('en', 'tSlotsLeft')).toBe('{count} slots left');
+    });
 });
 
 describe('translator', () => {

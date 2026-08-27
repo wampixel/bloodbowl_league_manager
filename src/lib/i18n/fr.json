@@ -162,16 +162,37 @@
     "tTeamValue": "Valeur d'équipe",
     "tTreasury": "Trésorerie",
     "tFans": "Supporters",
-    "tSquadCount": "{count} / {max} sélectionnés",
+    "tSquadCount": {
+        "one": "{count} / {max} sélectionné",
+        "other": "{count} / {max} sélectionnés"
+    },
     "tSquadLegalSheet": "Effectif réglementaire · prêt à être envoyé",
-    "tSquadShort": "Moins de 11 — les mercenaires compléteront",
+    "tSquadShort": "Moins de 11 — les journeymen compléteront",
+    "tJourneymen": "Journeymen",
+    "tJourneyman": "Journeyman",
+    "tJourneymenCount": "{count} à recruter",
+    "tJourneymenRule": {
+        "one": "Moins de {min} joueurs disponibles : les règles vous accordent {count} journeyman gratuit, un trois-quarts avec Solitaire (4+), pour compléter l'effectif.",
+        "other": "Moins de {min} joueurs disponibles : les règles vous accordent {count} journeymen gratuits, des trois-quarts avec Solitaire (4+), pour compléter l'effectif."
+    },
+    "tJourneymenProfile": "Profil du journeyman",
+    "tJourneymenTake": "Les recruter",
+    "tJourneymenTaken": {
+        "one": "{count} journeyman ajouté à l'effectif.",
+        "other": "{count} journeymen ajoutés à l'effectif."
+    },
+    "tJourneymenNotShort": "L'effectif n'a plus besoin de journeymen.",
+    "tJourneymenUnknown": "Ce poste ne peut pas fournir de journeymen.",
     "tStatusOk": "OK",
     "tStatusMissing": "ABSENT",
     "tStatusNiggling": "SÉQUELLE",
     "tStatusDead": "MORT",
     "tNoLevelUps": "Aucune montée de niveau en attente",
     "tLevelUpNote": "{spp} SPP · prochaine amélioration à partir de {cost} SPP",
-    "tSlotsLeft": "{count} place(s) restante(s)",
+    "tSlotsLeft": {
+        "one": "{count} place restante",
+        "other": "{count} places restantes"
+    },
     "tHire": "Recruter",
     "tHired": "{position} recruté.",
     "tHireSquadFull": "L'effectif est déjà à 16 joueurs.",
@@ -189,7 +210,10 @@
     "tRoundSheets": "Feuilles de match",
     "tSheetDeclared": "{count} déclarés",
     "tSheetMissing": "EN ATTENTE",
-    "tSheetsAwaiting": "{count} feuille(s) manquante(s)",
+    "tSheetsAwaiting": {
+        "one": "{count} feuille manquante",
+        "other": "{count} feuilles manquantes"
+    },
     "tSheetsAllIn": "Toutes les feuilles sont là",
     "tSheetsLockedBadge": "VERROUILLÉE",
     "tAuditSheet": "{actor} a envoyé sa feuille pour la journée {round} · {count} joueurs",
@@ -217,7 +241,6 @@
     "tSplitHome": "Domicile",
     "tSplitAway": "Extérieur",
     "tSplitVs": "vs {division}",
-    "tMatchCount": "{count} matchs",
     "tNoFriendly": "Aucun amical enregistré",
     "tRosterHidden": "Le commissaire a masqué les effectifs adverses.",
     "tRosterNote": "Compétences et blessures visibles · SPP affichés, plans de progression masqués",

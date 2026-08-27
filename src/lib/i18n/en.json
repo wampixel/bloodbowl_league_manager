@@ -165,13 +165,31 @@
     "tSquadCount": "{count} / {max} selected",
     "tSquadLegalSheet": "Legal squad · ready to submit",
     "tSquadShort": "Below 11 — journeymen will fill the gaps",
+    "tJourneymen": "Journeymen",
+    "tJourneyman": "Journeyman",
+    "tJourneymenCount": "{count} to take on",
+    "tJourneymenRule": {
+        "one": "Fewer than {min} players available: the rules give you {count} free journeyman with Loner (4+) to fill the squad.",
+        "other": "Fewer than {min} players available: the rules give you {count} free journeymen with Loner (4+) to fill the squad."
+    },
+    "tJourneymenProfile": "Journeyman profile",
+    "tJourneymenTake": "Take them on",
+    "tJourneymenTaken": {
+        "one": "{count} journeyman added to the squad.",
+        "other": "{count} journeymen added to the squad."
+    },
+    "tJourneymenNotShort": "The squad no longer needs journeymen.",
+    "tJourneymenUnknown": "That position cannot supply journeymen.",
     "tStatusOk": "OK",
     "tStatusMissing": "MISS NEXT",
     "tStatusNiggling": "NIGGLING",
     "tStatusDead": "DEAD",
     "tNoLevelUps": "No level-up pending",
     "tLevelUpNote": "{spp} SPP · next advancement from {cost} SPP",
-    "tSlotsLeft": "{count} slot(s) left",
+    "tSlotsLeft": {
+        "one": "{count} slot left",
+        "other": "{count} slots left"
+    },
     "tHire": "Hire",
     "tHired": "{position} hired.",
     "tHireSquadFull": "The squad already holds 16 players.",
@@ -189,7 +207,10 @@
     "tRoundSheets": "Match sheets",
     "tSheetDeclared": "{count} declared",
     "tSheetMissing": "AWAITING",
-    "tSheetsAwaiting": "{count} sheet(s) missing",
+    "tSheetsAwaiting": {
+        "one": "{count} sheet missing",
+        "other": "{count} sheets missing"
+    },
     "tSheetsAllIn": "Every sheet is in",
     "tSheetsLockedBadge": "LOCKED",
     "tAuditSheet": "{actor} submitted a match sheet for round {round} · {count} players",
@@ -217,7 +238,6 @@
     "tSplitHome": "Home",
     "tSplitAway": "Away",
     "tSplitVs": "vs {division}",
-    "tMatchCount": "{count} matches",
     "tNoFriendly": "No friendly recorded",
     "tRosterHidden": "The commissioner has hidden opponent rosters.",
     "tRosterNote": "Skills & injuries visible · SPP shown, level-up plans hidden",
