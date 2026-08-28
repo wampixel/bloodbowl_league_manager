@@ -111,6 +111,6 @@ export const actions: Actions = {
         if (!result.reported)
             return fail(400, { message: t(REPORT_ERRORS[result.reason]) });
 
-        return { message: t('tResultReported', { title: result.title }) };
+        return { reported: true, message: t('tResultReported', { title: result.title }) };
     },
 };

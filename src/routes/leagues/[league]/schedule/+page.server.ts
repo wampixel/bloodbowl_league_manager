@@ -18,7 +18,7 @@ const GENERATE_ERRORS: Record<GenerateError, TranslationKey> = {
 
 export const load: PageServerLoad = async ({ params, locals }) => {
     const access = await leagueAccess(params.league, locals);
-    const schedule = await leagueSchedule(params.league);
+    const schedule = await leagueSchedule(params.league, locals.user?.uid ?? null);
 
     return {
         leagueName: access.league.name,

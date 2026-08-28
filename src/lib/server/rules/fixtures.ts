@@ -96,6 +96,19 @@ const lockedAt = (kickoff: Date): Date =>
 export const isLocked = (kickoff: Date | null, now: Date): boolean =>
     kickoff !== null && lockedAt(kickoff).getTime() <= now.getTime();
 
+export type ReportAccess = 'ready' | 'pending';
+
+export interface ReportEligibility {
+    played: boolean
+    mine: boolean
+    sheetsIn: boolean
+}
+
+export const reportAccess = (game: ReportEligibility): ReportAccess | null => {
+    if (game.played || !game.mine) return null;
+    return game.sheetsIn ? 'ready' : 'pending';
+};
+
 export type SemiLabel = 'sf1' | 'sf2';
 
 export interface Seeding {

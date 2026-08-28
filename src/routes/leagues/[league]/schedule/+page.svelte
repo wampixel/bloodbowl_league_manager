@@ -1,8 +1,11 @@
 <script lang="ts">
     import { enhance } from '$app/forms';
+    import { page } from '$app/state';
+    import { resolve } from '$app/paths';
 
     import { useI18n } from '$lib/i18n/context';
     import Button from '$lib/components/ui/button.svelte';
+    import { buttonClass } from '$lib/components/ui/buttonStyles';
     import Card from '$lib/components/ui/card.svelte';
     import Disclosure from '$lib/components/ui/disclosure.svelte';
     import EmptyCard from '$lib/components/ui/emptyCard.svelte';
@@ -38,6 +41,7 @@
         scheduled: 'tRoundScheduled',
     };
 
+    let league = $derived(page.params.league ?? '');
     let schedule = $derived(data.schedule);
     let rounds = $derived(schedule?.rounds ?? []);
 
@@ -77,21 +81,38 @@
             {game.awayName}
         </span>
 
-        <span class="stat-figure truncate text-right text-note text-ink-faint">
-            {#if game.outcome !== null}
-                {i18n.t('tCasualtyCount', { count: game.casualties })}
-            {:else if game.kickoffAt}
-                {i18n.formatDate(game.kickoffAt, { hour: '2-digit', minute: '2-digit' })}
-            {/if}
-        </span>
+        {#if game.report === 'ready'}
+            <a
+                href={resolve('/leagues/[league]/matches/[match]/result', {
+                    league,
+                    match: game.uid,
+                })}
+                class={buttonClass('danger', 'sm', 'whitespace-nowrap')}
+            >{i18n.t('tReportResultShort')}</a>
+        {:else if game.report === 'pending'}
+            <span
+                aria-disabled="true"
+                title={i18n.t('tSheetsPending')}
+                class={buttonClass(
+                    'secondary',
+                    'sm',
+                    'cursor-not-allowed whitespace-nowrap opacity-40',
+                )}
+            >{i18n.t('tReportResultShort')}</span>
+        {:else}
+            <span class="stat-figure truncate text-right text-note text-ink-faint">
+                {#if game.outcome !== null}
+                    {i18n.t('tCasualtyCount', { count: game.casualties })}
+                {:else if game.kickoffAt}
+                    {i18n.formatDate(game.kickoffAt, { hour: '2-digit', minute: '2-digit' })}
+                {/if}
+            </span>
+        {/if}
     </ListRow>
 {/snippet}
 
 <div class="flex flex-col gap-6">
-    <PageTitle
-        title={i18n.t('tScheduleTitle', { s: toRoman(schedule?.seasonNumber ?? 1) })}
-        kicker={i18n.t('tFixturesBracket')}
-    />
+    <PageTitle title={i18n.t('tScheduleTitle', { s: toRoman(schedule?.seasonNumber ?? 1) })} />
 
     <FormMessage message={form?.message} />
 

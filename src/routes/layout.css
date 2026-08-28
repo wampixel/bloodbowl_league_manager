@@ -247,6 +247,17 @@
     box-shadow: inset 0.1875rem 0 0 color-mix(in srgb, var(--color-warn) 60%, transparent);
 }
 
+@utility sheet-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.25fr)
+        repeat(5, 2.875rem)
+        minmax(0, 1.1fr)
+        5.5rem;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 @utility fixture-grid {
     display: grid;
     grid-template-columns:

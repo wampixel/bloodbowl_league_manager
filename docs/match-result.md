@@ -19,9 +19,28 @@ Un refus renvoie le match en `scheduled` sans effacer la saisie, pour que le coa
 
 `/leagues/[league]/matches/[match]/result`, ouverte aux deux propriétaires d'équipe uniquement.
 
-Par équipe : l'affluence, le D6 des fans dévoués, et la case « sans temporisation » qui vaut un
-bonus de gains. Par joueur aligné : touchdowns, passes, déviations, interceptions, sorties
-infligées, le MVP, et le résultat de la table de gravité s'il en a subi un.
+On y arrive par le calendrier : chaque rencontre non jouée d'un coach porte le bouton
+« Résultat » dans sa ligne, à la place de l'heure de coup d'envoi. Il ne devient cliquable
+qu'une fois les deux feuilles de match envoyées — tant qu'il en manque une, le bouton reste
+inerte : sans composition, il n'y a pas de joueur à créditer.
+
+La page traite les deux équipes dans une seule feuille. Un onglet par équipe affiche son nom et
+son total de touchdowns ; l'envoi porte toujours sur les deux.
+
+Par équipe : l'affluence, le D6 des fans dévoués, le MVP, et la case « sans temporisation » qui
+vaut un bonus de gains. Par joueur aligné : touchdowns, passes, déviations, interceptions, sorties
+infligées, et le résultat de la table de gravité s'il en a subi un.
+
+**Les compteurs ne se tapent pas.** Un panneau par statistique liste l'effectif ; on incrémente le
+joueur concerné d'un `+`, on corrige d'un `−`. Le panneau replié résume qui a marqué, qui a passé,
+qui a sorti. Le tableau des joueurs n'affiche que le résultat, plus les deux listes de gravité.
+
+**Le brouillon reste sur l'appareil.** Chaque saisie est écrite dans le `localStorage` sous la clé
+du match, et rechargée à l'ouverture : on saisit au fil du match, rien ne part avant l'envoi. Le
+brouillon est effacé à l'envoi accepté et quand le match passe en `played`.
+
+**L'envoi est bloqué tant que la feuille est incomplète.** Le pied de page liste ce qui manque —
+D6 des fans, MVP, séquelle sans caractéristique ou l'inverse — et le bouton reste désactivé.
 
 **Le score n'est pas saisi.** Il se déduit des touchdowns, comme les sorties de l'équipe se déduisent
 des lignes de joueurs — deux chiffres ne peuvent pas se contredire s'il n'y en a qu'un.

@@ -15,10 +15,17 @@ import { writeAudit } from './audit';
 import { getActiveSeason } from './league';
 import { positionLabel } from '$lib/server/rules/labels';
 import { MAX_PLAYERS, MIN_PLAYERS, canBeFielded } from '$lib/server/rules/bb2025';
-import { isLocked, kickoffOf, roundCount, roundRobin, semiFinals } from '$lib/server/rules/fixtures';
+import {
+    isLocked,
+    kickoffOf,
+    reportAccess,
+    roundCount,
+    roundRobin,
+    semiFinals,
+} from '$lib/server/rules/fixtures';
 import { outcomeOf, rankTeams, tallyRecord } from '$lib/server/rules/table';
 
-import type { SemiLabel } from '$lib/server/rules/fixtures';
+import type { ReportAccess, SemiLabel } from '$lib/server/rules/fixtures';
 import type { Locale } from '$lib/i18n';
 import type { MatchLine } from '$lib/server/rules/table';
 import type { MatchOutcome } from '$lib/types/league';
@@ -34,6 +41,7 @@ export interface ScheduleGame {
     casualties: number
     kickoffAt: Date | null
     outcome: MatchOutcome | null
+    report: ReportAccess | null
 }
 
 export interface ScheduleRound {
@@ -70,7 +78,10 @@ const roundStatusOf = (
     return 'scheduled';
 };
 
-export const leagueSchedule = async (leagueUid: string): Promise<LeagueSchedule | null> => {
+export const leagueSchedule = async (
+    leagueUid: string,
+    viewerUid: string | null,
+): Promise<LeagueSchedule | null> => {
     const season = await getActiveSeason(leagueUid);
 
     if (!season) return null;
@@ -92,6 +103,8 @@ export const leagueSchedule = async (leagueUid: string): Promise<LeagueSchedule 
             kickoffAt: matchTable.kickoff_at,
             homeName: homeTeam.name,
             awayName: awayTeam.name,
+            homeOwner: homeTeam.owner,
+            awayOwner: awayTeam.owner,
         })
         .from(matchTable)
         .innerJoin(homeTeam, eq(homeTeam.uid, matchTable.home_team))
@@ -101,6 +114,15 @@ export const leagueSchedule = async (leagueUid: string): Promise<LeagueSchedule 
             ne(matchTable.kind, 'friendly'),
         ))
         .orderBy(asc(matchTable.round), asc(matchTable.kickoff_at), asc(matchTable.uid));
+
+    const declared = rows.length
+        ? await db
+            .selectDistinct({ match: matchLineupTable.match, team: matchLineupTable.team })
+            .from(matchLineupTable)
+            .where(inArray(matchLineupTable.match, rows.map(row => row.uid)))
+        : [];
+
+    const sheets = new Set(declared.map(row => `${row.match}|${row.team}`));
 
     const byRound = new Map<number, ScheduleGame[]>();
     const lines = new Map<string, MatchLine[]>();
@@ -128,6 +150,13 @@ export const leagueSchedule = async (leagueUid: string): Promise<LeagueSchedule 
                     playedAt: 0,
                 })
                 : null,
+            report: reportAccess({
+                played: done,
+                mine: viewerUid !== null
+                    && (row.homeOwner === viewerUid || row.awayOwner === viewerUid),
+                sheetsIn: sheets.has(`${row.uid}|${row.homeUid}`)
+                    && sheets.has(`${row.uid}|${row.awayUid}`),
+            }),
         });
         byRound.set(round, games);
 

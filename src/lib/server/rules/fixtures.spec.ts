@@ -5,6 +5,7 @@ import {
     isLocked,
     kickoffInstant,
     kickoffOf,
+    reportAccess,
     roundCount,
     roundRobin,
     semiFinals,
@@ -164,5 +165,25 @@ describe('semiFinals', () => {
             { label: 'sf1', home: 'a', away: 'd', homeSeed: 1, awaySeed: 4 },
             { label: 'sf2', home: 'b', away: 'c', homeSeed: 2, awaySeed: 3 },
         ]);
+    });
+});
+
+describe('reportAccess', () => {
+    const game = { played: false, mine: true, sheetsIn: true };
+
+    it('opens the report to a coach of the match once both sheets are in', () => {
+        expect(reportAccess(game)).toBe('ready');
+    });
+
+    it('holds the report until both sheets are in', () => {
+        expect(reportAccess({ ...game, sheetsIn: false })).toBe('pending');
+    });
+
+    it('offers nothing to a coach who is not playing the match', () => {
+        expect(reportAccess({ ...game, mine: false })).toBeNull();
+    });
+
+    it('offers nothing once the match is played', () => {
+        expect(reportAccess({ ...game, played: true })).toBeNull();
     });
 });
