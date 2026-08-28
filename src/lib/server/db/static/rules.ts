@@ -4,922 +4,886 @@ type Item = {
     reroll_cost: number
     apothecary: boolean
     players: (
-        { skills: string[] }
-        & NewPlayerRule
+        { skills: { code: string, threshold?: number, keyword?: string }[], keywords: string[] }
+        & Omit<NewPlayerRule, 'roster'>
     ) []
 };
 
-type RulesStruct = {
-    'amazones': Item
-    'orques noirs': Item
-    'bretonniens': Item
-    'nains du chaos': Item
-    'elfes noirs': Item
-    'nains': Item
-    'union elfique': Item
-    'gnomes': Item
-    'gobelins': Item
-    'halflings': Item
-    'humains': Item
-    'noblesse impériale': Item
-    'khorne': Item
-    'hommes-lézards': Item
-    'horreurs nécromantiques': Item
-    'nordiques': Item
-    'nurgle': Item
-    'ogres': Item
-    'orques': Item
-    'morts ambulants': Item
-    'skavens': Item
-    'snotlings': Item
-    'rois des tombes': Item
-    'vampires': Item
-    'elfes sylvains': Item
-
-};
+type RulesStruct = Record<string, Item>;
 
 export const ROSTERS_RULES: RulesStruct = {
-    'amazones': {
+    amazons: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'guerrière aigle', keywords: 'humain,trois-quart', quantity: 16, cost: 50000,
+                code: 'eagle_warrior_linewoman', keywords: ['human', 'lineman'], quantity: 16, cost: 50000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 8,
-                skills: ['esquive'],
-                primary: 'general', secondary: 'agility,stregnth',
+                skills: [{ code: 'dodge' }],
+                primary: 'general', secondary: 'agility,strength',
             },
             {
-                name: 'guerrière python', keywords: 'humain,lanceur', quantity: 2, cost: 80000,
+                code: 'python_warrior_thrower', keywords: ['human', 'thrower'], quantity: 2, cost: 80000,
                 move: 6, strength: 3, agility: 3, passing: 3, armour: 8,
-                skills: ['esquive', 'sur le ballon', 'passe', 'passe assurée'],
-                primary: 'general,passing', secondary: 'agility,stregnth',
+                skills: [{ code: 'dodge' }, { code: 'on_the_ball' }, { code: 'pass' }, { code: 'safe_pass' }],
+                primary: 'general,passing', secondary: 'agility,strength',
             },
             {
-                name: 'guerrière piranha', keywords: 'humain,blitzer', quantity: 2, cost: 90000,
+                code: 'piranha_warrior_blitzer', keywords: ['human', 'blitzer'], quantity: 2, cost: 90000,
                 move: 7, strength: 3, agility: 3, passing: 4, armour: 8,
-                skills: ['esquive', 'frappe-et-court', 'rétablissement'],
-                primary: 'agility,general', secondary: 'stregnth',
+                skills: [{ code: 'dodge' }, { code: 'hit_and_run' }, { code: 'jump_up' }],
+                primary: 'agility,general', secondary: 'strength',
             },
             {
-                name: 'guerrière jaguar', keywords: 'humain,bloqueur', quantity: 2, cost: 110000,
+                code: 'jaguar_warrior_blocker', keywords: ['human', 'blocker'], quantity: 2, cost: 110000,
                 move: 6, strength: 4, agility: 3, passing: 4, armour: 9,
-                skills: ['esquive', 'défenseur'],
+                skills: [{ code: 'dodge' }, { code: 'defensive' }],
                 primary: 'general,strength', secondary: 'agility',
             },
         ],
     },
-    'orques noirs': {
+    black_orcs: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'malabar gobelin', keywords: 'gobelin,trois-quart', quantity: 16, cost: 45000,
+                code: 'goblin_bruiser', keywords: ['goblin', 'lineman'], quantity: 16, cost: 45000,
                 move: 6, strength: 2, agility: 3, passing: 4, armour: 8,
-                skills: ['esquive', 'poids plume', 'minus', 'crâne épais'],
+                skills: [{ code: 'dodge' }, { code: 'right_stuff' }, { code: 'titchy' }, { code: 'thick_skull' }],
                 primary: 'agility,devious', secondary: 'general,passing,strength',
             },
             {
-                name: 'orque noir', keywords: 'orque,bloqueur', quantity: 6, cost: 90000,
+                code: 'black_orc', keywords: ['orc', 'blocker'], quantity: 6, cost: 90000,
                 move: 4, strength: 4, agility: 4, passing: 5, armour: 10,
-                skills: ['bagarreur', 'projection'],
+                skills: [{ code: 'brawler' }, { code: 'grab' }],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'troll entraîné', keywords: 'troll,gros_bras', quantity: 1, cost: 115000,
+                code: 'trained_troll', keywords: ['troll', 'big_guy'], quantity: 1, cost: 115000,
                 move: 4, strength: 5, agility: 5, passing: 5, armour: 10,
-                skills: ['toujours affamé', 'châtaigne', 'gerbe de vomi', 'gros débile', 'régénération', 'lancer de coéquipier'],
+                skills: [{ code: 'always_hungry' }, { code: 'mighty_blow' }, { code: 'projectile_vomit' }, { code: 'really_stupid' }, { code: 'regeneration' }, { code: 'throw_team_mate' }],
                 primary: 'strength', secondary: 'agility,general,passing',
             },
         ],
     },
-    'bretonniens': {
+    bretonnia: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'écuyer bretonnien', keywords: 'humain,trois-quart', quantity: 16, cost: 50000,
+                code: 'squire', keywords: ['human', 'lineman'], quantity: 16, cost: 50000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 8,
-                skills: ['lutte'],
+                skills: [{ code: 'wrestle' }],
                 primary: 'general', secondary: 'agility,strength',
             },
             {
-                name: 'receveur chevalier bretonnien', keywords: 'humain,receveur', quantity: 2, cost: 85000,
+                code: 'knight_catcher', keywords: ['human', 'catcher'], quantity: 2, cost: 85000,
                 move: 7, strength: 3, agility: 3, passing: 4, armour: 9,
-                skills: ['réception', 'intrépide', 'nerfs d\'acier'],
+                skills: [{ code: 'catch' }, { code: 'dauntless' }, { code: 'nerves_of_steel' }],
                 primary: 'agility,general', secondary: 'strength',
             },
             {
-                name: 'lanceur chevalier bretonnien', keywords: 'humain,lanceur', quantity: 2, cost: 80000,
+                code: 'knight_thrower', keywords: ['human', 'thrower'], quantity: 2, cost: 80000,
                 move: 6, strength: 3, agility: 3, passing: 3, armour: 9,
-                skills: ['intrépide', 'nerfs d\'acier', 'passe'],
+                skills: [{ code: 'dauntless' }, { code: 'nerves_of_steel' }, { code: 'pass' }],
                 primary: 'general,passing', secondary: 'agility,strength',
             },
             {
-                name: 'chevalier du graal', keywords: 'humain,blitzer', quantity: 2, cost: 95000,
+                code: 'grail_knight', keywords: ['human', 'blitzer'], quantity: 2, cost: 95000,
                 move: 7, strength: 3, agility: 3, passing: 4, armour: 10,
-                skills: ['blocage', 'intrépide', 'appuis sûrs'],
+                skills: [{ code: 'block' }, { code: 'dauntless' }, { code: 'steady_footing' }],
                 primary: 'general,strength', secondary: 'agility',
             },
         ],
     },
-    'nains du chaos': {
+    chaos_dwarf: {
         reroll_cost: 70000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart hobgobelin', keywords: 'gobelin,trois-quart', quantity: 16, cost: 40000,
+                code: 'hobgoblin_lineman', keywords: ['goblin', 'lineman'], quantity: 16, cost: 40000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 8,
                 skills: [],
                 primary: 'devious', secondary: 'agility,general,strength',
             },
             {
-                name: 'surineur sournois', keywords: 'gobelin,spécial', quantity: 2, cost: 60000,
+                code: 'sneaky_stabba', keywords: ['goblin', 'special'], quantity: 2, cost: 60000,
                 move: 6, strength: 3, agility: 3, passing: 5, armour: 8,
-                skills: ['poursuite', 'poignard'],
+                skills: [{ code: 'shadowing' }, { code: 'stab' }],
                 primary: 'devious,general', secondary: 'agility,strength',
             },
             {
-                name: 'bloqueur nain du chaos', keywords: 'nain,bloqueur', quantity: 4, cost: 70000,
+                code: 'chaos_dwarf_blocker', keywords: ['dwarf', 'blocker'], quantity: 4, cost: 70000,
                 move: 4, strength: 3, agility: 4, passing: 6, armour: 10,
-                skills: ['blocage', 'peau de fer', 'crâne épais'],
+                skills: [{ code: 'block' }, { code: 'iron_hard_skin' }, { code: 'thick_skull' }],
                 primary: 'general,strength', secondary: 'agility,devious,mutation',
             },
             {
-                name: 'forgeflamme', keywords: 'nain,spécial', quantity: 2, cost: 80000,
+                code: 'flamesmith', keywords: ['dwarf', 'special'], quantity: 2, cost: 80000,
                 move: 5, strength: 3, agility: 4, passing: 6, armour: 10,
-                skills: ['bagarreur', 'souffle ardent', 'présence perturbante', 'crâne épais'],
+                skills: [{ code: 'brawler' }, { code: 'breath_fire' }, { code: 'disturbing_presence' }, { code: 'thick_skull' }],
                 primary: 'general,strength', secondary: 'agility,devious,mutation',
             },
             {
-                name: 'centaure-taureau', keywords: 'nain,blitzer', quantity: 2, cost: 130000,
+                code: 'bull_centaur', keywords: ['dwarf', 'blitzer'], quantity: 2, cost: 130000,
                 move: 6, strength: 4, agility: 4, passing: 6, armour: 10,
-                skills: ['sprint', 'équilibre', 'crâne épais', 'instable'],
+                skills: [{ code: 'sprint' }, { code: 'sure_feet' }, { code: 'thick_skull' }, { code: 'unsteady' }],
                 primary: 'general,strength', secondary: 'agility,devious,mutation',
             },
             {
-                name: 'minotaure', keywords: 'minotaure,gros_bras', quantity: 1, cost: 150000,
+                code: 'enslaved_minotaur', keywords: ['minotaur', 'big_guy'], quantity: 1, cost: 150000,
                 move: 5, strength: 5, agility: 4, passing: 6, armour: 9,
-                skills: ['frénésie', 'cornes', 'solitaire (4+)', 'châtaigne', 'crâne épais', 'fureur débridée'],
+                skills: [{ code: 'frenzy' }, { code: 'horns' }, { code: 'loner', threshold: 4 }, { code: 'mighty_blow' }, { code: 'thick_skull' }, { code: 'unchannelled_fury' }],
                 primary: 'mutation,strength', secondary: 'agility,general',
             },
         ],
     },
-    'elfes noirs': {
+    dark_elf: {
         reroll_cost: 50000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart elfe noir', keywords: 'elfe,trois-quart', quantity: 16, cost: 65000,
+                code: 'dark_elf_lineman', keywords: ['elf', 'lineman'], quantity: 16, cost: 65000,
                 move: 6, strength: 3, agility: 2, passing: 3, armour: 9,
                 skills: [],
                 primary: 'agility,general', secondary: 'devious,strength',
             },
             {
-                name: 'coureur elfe noir', keywords: 'elfe,coureur', quantity: 2, cost: 80000,
+                code: 'dark_elf_runner', keywords: ['elf', 'runner'], quantity: 2, cost: 80000,
                 move: 7, strength: 3, agility: 2, passing: 3, armour: 8,
-                skills: ['délestage', 'dégagement'],
+                skills: [{ code: 'dump_off' }, { code: 'punt' }],
                 primary: 'agility,general,passing', secondary: 'devious,strength',
             },
             {
-                name: 'assassin elfe noir', keywords: 'elfe,spécial', quantity: 2, cost: 90000,
+                code: 'dark_elf_assassin', keywords: ['elf', 'special'], quantity: 2, cost: 90000,
                 move: 7, strength: 3, agility: 2, passing: 4, armour: 8,
-                skills: ['frappe-et-court', 'poursuite', 'poignard'],
+                skills: [{ code: 'hit_and_run' }, { code: 'shadowing' }, { code: 'stab' }],
                 primary: 'agility,devious', secondary: 'general,strength',
             },
             {
-                name: 'blitzer elfe noir', keywords: 'elfe,blitzer', quantity: 2, cost: 105000,
+                code: 'dark_elf_blitzer', keywords: ['elf', 'blitzer'], quantity: 2, cost: 105000,
                 move: 7, strength: 3, agility: 2, passing: 3, armour: 9,
-                skills: ['blocage'],
+                skills: [{ code: 'block' }],
                 primary: 'agility,general', secondary: 'devious,passing,strength',
             },
             {
-                name: 'furie elfe noir', keywords: 'elfe,spécial', quantity: 2, cost: 110000,
+                code: 'witch_elf', keywords: ['elf', 'special'], quantity: 2, cost: 110000,
                 move: 7, strength: 3, agility: 2, passing: 4, armour: 8,
-                skills: ['esquive', 'frénésie', 'rétablissement'],
+                skills: [{ code: 'dodge' }, { code: 'frenzy' }, { code: 'jump_up' }],
                 primary: 'agility,general', secondary: 'devious,strength',
             },
         ],
     },
-    'nains': {
+    dwarf: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart nain', keywords: 'nain,trois-quart', quantity: 16, cost: 70000,
+                code: 'dwarf_lineman', keywords: ['dwarf', 'lineman'], quantity: 16, cost: 70000,
                 move: 4, strength: 3, agility: 4, passing: 5, armour: 10,
-                skills: ['blocage', 'défenseur', 'crâne épais'],
+                skills: [{ code: 'block' }, { code: 'defensive' }, { code: 'thick_skull' }],
                 primary: 'devious,general', secondary: 'strength',
             },
             {
-                name: 'coureur nain', keywords: 'nain,coureur', quantity: 2, cost: 80000,
+                code: 'dwarf_runner', keywords: ['dwarf', 'runner'], quantity: 2, cost: 80000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 9,
-                skills: ['sprint', 'prise sûre', 'crâne épais'],
+                skills: [{ code: 'sprint' }, { code: 'sure_hands' }, { code: 'thick_skull' }],
                 primary: 'general,passing', secondary: 'strength',
             },
             {
-                name: 'blitzer nain', keywords: 'nain,blitzer', quantity: 2, cost: 100000,
+                code: 'dwarf_blitzer', keywords: ['dwarf', 'blitzer'], quantity: 2, cost: 100000,
                 move: 5, strength: 3, agility: 4, passing: 4, armour: 10,
-                skills: ['blocage', 'tacle plongeant', 'tacle', 'crâne épais'],
+                skills: [{ code: 'block' }, { code: 'diving_tackle' }, { code: 'tackle' }, { code: 'thick_skull' }],
                 primary: 'general,strength', secondary: 'passing',
             },
             {
-                name: 'tueur de trolls', keywords: 'nain,spécial', quantity: 2, cost: 95000,
+                code: 'troll_slayer', keywords: ['dwarf', 'special'], quantity: 2, cost: 95000,
                 move: 5, strength: 3, agility: 4, passing: 5, armour: 9,
-                skills: ['blocage', 'intrépide', 'frénésie', 'haine (troll)', 'crâne épais'],
+                skills: [{ code: 'block' }, { code: 'dauntless' }, { code: 'frenzy' }, { code: 'hatred', keyword: 'troll' }, { code: 'thick_skull' }],
                 primary: 'general,strength', secondary: 'devious',
             },
             {
-                name: 'roule-mort', keywords: 'nain,gros_bras,spécial', quantity: 1, cost: 170000,
+                code: 'deathroller', keywords: ['dwarf', 'big_guy', 'special'], quantity: 1, cost: 170000,
                 move: 5, strength: 7, agility: 5, passing: 0, armour: 11,
-                skills: [
-                    'esquive en force', 'joueur déloyal', 'juggernaut', 'solitaire (4+)',
-                    'châtaigne', 'sans ballon', 'stabilité', 'arme secrète',
-                ],
+                skills: [{ code: 'break_tackle' }, { code: 'dirty_player' }, { code: 'juggernaut' }, { code: 'loner', threshold: 4 }, { code: 'mighty_blow' }, { code: 'no_ball' }, { code: 'stand_firm' }, { code: 'secret_weapon' }],
                 primary: 'devious,strength', secondary: 'general',
             },
         ],
     },
-    'union elfique': {
+    elven_union: {
         reroll_cost: 50000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart elfe', keywords: 'elfe,trois-quart', quantity: 16, cost: 65000,
+                code: 'elf_lineman', keywords: ['elf', 'lineman'], quantity: 16, cost: 65000,
                 move: 6, strength: 3, agility: 2, passing: 3, armour: 8,
-                skills: ['fumblerooski'],
+                skills: [{ code: 'fumblerooski' }],
                 primary: 'aglity,general', secondary: 'strength',
             },
             {
-                name: 'lanceur elfe', keywords: 'elfe,lanceur', quantity: 2, cost: 75000,
+                code: 'elf_thrower', keywords: ['elf', 'thrower'], quantity: 2, cost: 75000,
                 move: 6, strength: 3, agility: 2, passing: 2, armour: 8,
-                skills: ['passe désespérée', 'passe'],
+                skills: [{ code: 'hail_mary_pass' }, { code: 'pass' }],
                 primary: 'agility,general,passing', secondary: 'strength',
             },
             {
-                name: 'receveur elfe', keywords: 'elfe,receveur', quantity: 2, cost: 100000,
+                code: 'elf_catcher', keywords: ['elf', 'catcher'], quantity: 2, cost: 100000,
                 move: 8, strength: 3, agility: 2, passing: 4, armour: 8,
-                skills: ['nerfs d\'acier', 'réception', 'réception plongeante'],
+                skills: [{ code: 'nerves_of_steel' }, { code: 'catch' }, { code: 'diving_catch' }],
                 primary: 'agility,general', secondary: 'passing,strength',
             },
             {
-                name: 'biltzer elfe', keywords: 'elfe,blitert', quantity: 2, cost: 115000,
+                code: 'elf_blitzer', keywords: ['elf', 'blitzer'], quantity: 2, cost: 115000,
                 move: 7, strength: 3, agility: 2, passing: 3, armour: 9,
-                skills: ['blocage', 'glissade contrôlée'],
+                skills: [{ code: 'block' }, { code: 'sidestep' }],
                 primary: 'agility,general', secondary: 'passing,strength',
             },
         ],
     },
-    'gnomes': {
+    gnomes: {
         reroll_cost: 50000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart gnome', keywords: 'gnome,trois-quart', quantity: 16, cost: 40000,
+                code: 'gnome_lineman', keywords: ['gnome', 'lineman'], quantity: 16, cost: 40000,
                 move: 5, strength: 2, agility: 3, passing: 4, armour: 7,
-                skills: ['rétablissement', 'poids plume', 'minus', 'lutte'],
+                skills: [{ code: 'jump_up' }, { code: 'right_stuff' }, { code: 'titchy' }, { code: 'wrestle' }],
                 primary: 'agility', secondary: 'devious,general,strength',
             },
             {
-                name: 'renard sylvestre', keywords: 'animal,coureur', quantity: 2, cost: 50000,
+                code: 'woodland_fox', keywords: ['animal', 'runner'], quantity: 2, cost: 50000,
                 move: 7, strength: 2, agility: 2, passing: 0, armour: 6,
-                skills: ['esquive', 'mon ballon', 'glissade contrôlée', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'my_ball' }, { code: 'sidestep' }, { code: 'titchy' }],
                 primary: '', secondary: 'agility',
             },
             {
-                name: 'illusioniste gnome', keywords: 'gnome,spécial', quantity: 2, cost: 50000,
+                code: 'gnome_illusionist', keywords: ['gnome', 'special'], quantity: 2, cost: 50000,
                 move: 5, strength: 2, agility: 3, passing: 3, armour: 7,
-                skills: ['rétablissement', 'minus', 'farceur', 'lutte'],
+                skills: [{ code: 'jump_up' }, { code: 'titchy' }, { code: 'trickster' }, { code: 'wrestle' }],
                 primary: 'agility,passing', secondary: 'devious,general',
             },
             {
-                name: 'belluaire gnome', keywords: 'gnome,bloqueur', quantity: 2, cost: 55000,
+                code: 'gnome_beastmaster', keywords: ['gnome', 'blocker'], quantity: 2, cost: 55000,
                 move: 5, strength: 2, agility: 3, passing: 4, armour: 8,
-                skills: ['garde', 'rétablissement', 'minus', 'lutte'],
+                skills: [{ code: 'guard' }, { code: 'jump_up' }, { code: 'titchy' }, { code: 'wrestle' }],
                 primary: 'agility', secondary: 'devious,general,strengt^w',
             },
             {
-                name: 'homme-arbre de l\'altern', keywords: 'homme-arbre,gros_bras', quantity: 2, cost: 120000,
+                code: 'altern_forest_treeman', keywords: ['treeman', 'big_guy'], quantity: 2, cost: 120000,
                 move: 2, strength: 6, agility: 5, passing: 5, armour: 11,
-                skills: ['châtaigne', 'stabilité', 'bras musclé', 'prendre racine', 'crâne épais', 'lancer de coéquipier', 'timmm-ber!'],
+                skills: [{ code: 'mighty_blow' }, { code: 'stand_firm' }, { code: 'strong_arm' }, { code: 'take_root' }, { code: 'thick_skull' }, { code: 'throw_team_mate' }, { code: 'timm_ber' }],
                 primary: '', secondary: '',
             },
         ],
     },
-    'gobelins': {
+    goblins: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart gobelin', keywords: 'gobelin,trois-quart', quantity: 16, cost: 40000,
+                code: 'goblin_lineman', keywords: ['goblin', 'lineman'], quantity: 16, cost: 40000,
                 move: 6, strength: 2, agility: 3, passing: 4, armour: 8,
-                skills: ['esquive', 'poids plume', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'right_stuff' }, { code: 'titchy' }],
                 primary: 'agility,devious', secondary: 'general,passing,strength',
             },
             {
-                name: 'cinglé', keywords: 'gobelin,spécial', quantity: 1, cost: 40000,
+                code: 'looney', keywords: ['goblin', 'special'], quantity: 1, cost: 40000,
                 move: 6, strength: 2, agility: 3, passing: 0, armour: 8,
-                skills: ['tronçonneuse', 'minus', 'sans ballon', 'arme secrète'],
+                skills: [{ code: 'chainsaw' }, { code: 'titchy' }, { code: 'no_ball' }, { code: 'secret_weapon' }],
                 primary: 'devious', secondary: 'agility,general,strength',
             },
             {
-                name: 'bomba', keywords: 'gobelin,spécial', quantity: 1, cost: 45000,
+                code: 'bomma', keywords: ['goblin', 'special'], quantity: 1, cost: 45000,
                 move: 6, strength: 2, agility: 3, passing: 4, armour: 8,
-                skills: ['bombardier', 'esquive', 'arme secrète', 'minus'],
+                skills: [{ code: 'bombardier' }, { code: 'dodge' }, { code: 'secret_weapon' }, { code: 'titchy' }],
                 primary: 'devious,passing', secondary: 'agility,general,strength',
             },
             {
-                name: 'ouligan\'', keywords: 'gobelin,spécial', quantity: 1, cost: 60000,
+                code: 'ooligan', keywords: ['goblin', 'special'], quantity: 1, cost: 60000,
                 move: 6, strength: 2, agility: 3, passing: 5, armour: 8,
-                skills: ['joueur déloyal', 'présence perturbante', 'esquive', 'poids plume', 'minus', 'provocation'],
+                skills: [{ code: 'dirty_player' }, { code: 'disturbing_presence' }, { code: 'dodge' }, { code: 'right_stuff' }, { code: 'titchy' }, { code: 'taunt' }],
                 primary: 'agility,devious', secondary: 'general,strength',
             },
             {
-                name: 'plongeur de la mort', keywords: 'gobelin,spécial', quantity: 1, cost: 65000,
+                code: 'doom_diver', keywords: ['goblin', 'special'], quantity: 1, cost: 65000,
                 move: 6, strength: 2, agility: 3, passing: 6, armour: 8,
-                skills: ['esquive', 'poids plume', 'minus', 'piqué'],
+                skills: [{ code: 'dodge' }, { code: 'right_stuff' }, { code: 'titchy' }, { code: 'swoop' }],
                 primary: 'agility', secondary: 'devious,general,strength',
             },
             {
-                name: 'fanatique', keywords: 'gobelin,spécial', quantity: 1, cost: 70000,
+                code: 'fanatic', keywords: ['goblin', 'special'], quantity: 1, cost: 70000,
                 move: 3, strength: 7, agility: 3, passing: 0, armour: 8,
-                skills: ['chaîne et boulet', 'minus', 'sans ballon', 'arme secrète'],
+                skills: [{ code: 'ball_and_chain' }, { code: 'titchy' }, { code: 'no_ball' }, { code: 'secret_weapon' }],
                 primary: 'devious,strength', secondary: 'agility,general',
             },
             {
-                name: 'échassier à ressort', keywords: 'gobelin,spécial', quantity: 1, cost: 75000,
+                code: 'pogoer', keywords: ['goblin', 'special'], quantity: 1, cost: 75000,
                 move: 7, strength: 2, agility: 3, passing: 4, armour: 8,
-                skills: ['esquive', 'minus', 'monté sur ressort'],
+                skills: [{ code: 'dodge' }, { code: 'titchy' }, { code: 'pogo' }],
                 primary: 'agility', secondary: 'devious,general,strength',
             },
             {
-                name: 'troll entraîné', keywords: 'troll,gros_bras', quantity: 2, cost: 115000,
+                code: 'trained_troll', keywords: ['troll', 'big_guy'], quantity: 2, cost: 115000,
                 move: 4, strength: 5, agility: 5, passing: 5, armour: 10,
-                skills: ['toujours affamé', 'châtaigne', 'gros débile', 'gerbe de vomi', 'régénération', 'lancer de coéquipier'],
+                skills: [{ code: 'always_hungry' }, { code: 'mighty_blow' }, { code: 'really_stupid' }, { code: 'projectile_vomit' }, { code: 'regeneration' }, { code: 'throw_team_mate' }],
                 primary: 'strength', secondary: 'agility,general,passing',
             },
         ],
     },
-    'halflings': {
+    halflings: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'aspirant halfling', keywords: 'halfling,trois-quart', quantity: 16, cost: 30000,
+                code: 'halfling_hopeful', keywords: ['halfling', 'lineman'], quantity: 16, cost: 30000,
                 move: 5, strength: 2, agility: 3, passing: 4, armour: 7,
-                skills: ['esquive', 'poids plume', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'right_stuff' }, { code: 'titchy' }],
                 primary: 'agility', secondary: 'devious,general,strength',
             },
             {
-                name: 'balaise halfling', keywords: 'halfling,bloqueur', quantity: 2, cost: 50000,
+                code: 'halfling_hefty', keywords: ['halfling', 'blocker'], quantity: 2, cost: 50000,
                 move: 5, strength: 2, agility: 3, passing: 3, armour: 8,
-                skills: ['esquive', 'parade', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'fend' }, { code: 'titchy' }],
                 primary: 'agility,passing', secondary: 'devious,general,strength',
             },
             {
-                name: 'receveur halfling', keywords: 'halfling,receveur', quantity: 2, cost: 55000,
+                code: 'halfling_catcher', keywords: ['halfling', 'catcher'], quantity: 2, cost: 55000,
                 move: 5, strength: 2, agility: 3, passing: 4, armour: 7,
-                skills: ['réception', 'esquive', 'poids plume', 'sprint', 'minus'],
+                skills: [{ code: 'catch' }, { code: 'dodge' }, { code: 'right_stuff' }, { code: 'sprint' }, { code: 'titchy' }],
                 primary: 'agility', secondary: 'devious,general,strength',
             },
             {
-                name: 'homme-arbre de l\'altern', keywords: 'homme-arbre,gros_bras', quantity: 2, cost: 120000,
+                code: 'altern_forest_treeman', keywords: ['treeman', 'big_guy'], quantity: 2, cost: 120000,
                 move: 2, strength: 6, agility: 5, passing: 5, armour: 11,
-                skills: ['châtaigne', 'stabilité', 'bras musclé', 'prendre racine', 'crâne épais', 'lancer de coéquipier', 'timmm-ber!'],
+                skills: [{ code: 'mighty_blow' }, { code: 'stand_firm' }, { code: 'strong_arm' }, { code: 'take_root' }, { code: 'thick_skull' }, { code: 'throw_team_mate' }, { code: 'timm_ber' }],
                 primary: 'strength', secondary: 'agility,general,passing',
             },
         ],
     },
-    'humains': {
+    human: {
         reroll_cost: 50000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart humain', keywords: 'humain,trois-quart', quantity: 16, cost: 50000,
+                code: 'human_lineman', keywords: ['human', 'lineman'], quantity: 16, cost: 50000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 9,
                 skills: [],
                 primary: 'general', secondary: 'agility,devious,strength',
             },
             {
-                name: 'aspirant halfling', keywords: 'halfling,trois-quart', quantity: 3, cost: 30000,
+                code: 'halfling_hopeful', keywords: ['halfling', 'lineman'], quantity: 3, cost: 30000,
                 move: 5, strength: 2, agility: 3, passing: 4, armour: 7,
-                skills: ['esquive', 'poids plume', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'right_stuff' }, { code: 'titchy' }],
                 primary: 'agility', secondary: 'devious,general,strength',
             },
             {
-                name: 'receveur humain', keywords: 'humain,receveur', quantity: 2, cost: 75000,
+                code: 'human_catcher', keywords: ['human', 'catcher'], quantity: 2, cost: 75000,
                 move: 8, strength: 3, agility: 3, passing: 4, armour: 8,
-                skills: ['réception', 'esquive'],
+                skills: [{ code: 'catch' }, { code: 'dodge' }],
                 primary: 'agility,general', secondary: 'devious,passing,strength',
             },
             {
-                name: 'lanceur humain', keywords: 'humain,lanceur', quantity: 2, cost: 75000,
+                code: 'human_thrower', keywords: ['human', 'thrower'], quantity: 2, cost: 75000,
                 move: 6, strength: 3, agility: 3, passing: 3, armour: 9,
-                skills: ['passe', 'prise sûre'],
+                skills: [{ code: 'pass' }, { code: 'sure_hands' }],
                 primary: 'general,passing', secondary: 'agility,devious,strength',
             },
             {
-                name: 'blitzer humain', keywords: 'humain,blitzer', quantity: 2, cost: 85000,
+                code: 'human_blitzer', keywords: ['human', 'blitzer'], quantity: 2, cost: 85000,
                 move: 7, strength: 3, agility: 3, passing: 4, armour: 9,
-                skills: ['blocage', 'tacle'],
+                skills: [{ code: 'block' }, { code: 'tackle' }],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'ogre', keywords: 'ogre,gros_bras', quantity: 1, cost: 140000,
+                code: 'ogre', keywords: ['ogre', 'big_guy'], quantity: 1, cost: 140000,
                 move: 5, strength: 5, agility: 4, passing: 5, armour: 10,
-                skills: ['cerveau lent', 'solitaire (3+)', 'châtaigne', 'crâne épais', 'lancer de coéquipier'],
+                skills: [{ code: 'bone_head' }, { code: 'loner', threshold: 3 }, { code: 'mighty_blow' }, { code: 'thick_skull' }, { code: 'throw_team_mate' }],
                 primary: 'strength', secondary: 'agility,general,mutation',
             },
         ],
     },
-    'noblesse impériale': {
+    imperial_nobility: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'valet impérial', keywords: 'humain,trois-quart', quantity: 16, cost: 45000,
+                code: 'imperial_retainer_lineman', keywords: ['human', 'lineman'], quantity: 16, cost: 45000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 8,
-                skills: ['parade'],
+                skills: [{ code: 'fend' }],
                 primary: 'general', secondary: 'agility,strength',
             },
             {
-                name: 'lanceur impérial', keywords: 'humain,lanceur', quantity: 2, cost: 75000,
+                code: 'imperial_thrower', keywords: ['human', 'thrower'], quantity: 2, cost: 75000,
                 move: 6, strength: 3, agility: 3, passing: 2, armour: 9,
-                skills: ['transmission dans la course', 'passe', 'pro'],
+                skills: [{ code: 'give_and_go' }, { code: 'pass' }, { code: 'pro' }],
                 primary: 'general,passing', secondary: 'agility,strength',
             },
             {
-                name: 'garde du corps', keywords: 'humain,bloqueur', quantity: 4, cost: 85000,
+                code: 'imperial_bodyguard', keywords: ['human', 'blocker'], quantity: 4, cost: 85000,
                 move: 5, strength: 3, agility: 3, passing: 4, armour: 9,
-                skills: ['stabilité', 'lutte'],
+                skills: [{ code: 'stand_firm' }, { code: 'wrestle' }],
                 primary: 'general,strength', secondary: 'agility',
             },
             {
-                name: 'blitzer noble', keywords: 'humain,blitzer', quantity: 2, cost: 90000,
+                code: 'imperial_noble_blitzer', keywords: ['human', 'blitzer'], quantity: 2, cost: 90000,
                 move: 7, strength: 3, agility: 3, passing: 4, armour: 9,
-                skills: ['blocage', 'réception', 'pro'],
+                skills: [{ code: 'block' }, { code: 'catch' }, { code: 'pro' }],
                 primary: 'agility,general', secondary: 'passing,strength',
             },
             {
-                name: 'ogre', keywords: 'ogre,gros_bras', quantity: 1, cost: 140000,
+                code: 'ogre', keywords: ['ogre', 'big_guy'], quantity: 1, cost: 140000,
                 move: 5, strength: 5, agility: 4, passing: 5, armour: 10,
-                skills: ['cerveau lent', 'solitaire (3+)', 'châtaigne', 'crâne épais', 'lancer de coéquipier'],
+                skills: [{ code: 'bone_head' }, { code: 'loner', threshold: 3 }, { code: 'mighty_blow' }, { code: 'thick_skull' }, { code: 'throw_team_mate' }],
                 primary: 'strength', secondary: 'agility,general,mutation',
             },
         ],
     },
-    'khorne': {
+    khorne: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'maraudeur sanglant', keywords: 'humain,trois-quart', quantity: 16, cost: 50000,
+                code: 'bloodborn_marauder_lineman', keywords: ['human', 'lineman'], quantity: 16, cost: 50000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 8,
-                skills: ['frénésie'],
+                skills: [{ code: 'frenzy' }],
                 primary: 'general,mutation', secondary: 'agility,devious,strength',
             },
             {
-                name: 'khorngor', keywords: 'homme-bête,coureur', quantity: 2, cost: 70000,
+                code: 'khorngor', keywords: ['beastman', 'runner'], quantity: 2, cost: 70000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 9,
-                skills: ['cornes', 'juggernaut', 'rétablissement', 'crâne épais'],
+                skills: [{ code: 'horns' }, { code: 'juggernaut' }, { code: 'jump_up' }, { code: 'thick_skull' }],
                 primary: 'general,mutation,strength', secondary: 'agility,devious,passing',
             },
             {
-                name: 'rabatteur sanglant', keywords: 'humain,bloqueur', quantity: 4, cost: 105000,
+                code: 'bloodseeker', keywords: ['human', 'blocker'], quantity: 4, cost: 105000,
                 move: 5, strength: 4, agility: 4, passing: 6, armour: 10,
-                skills: ['frénésie'],
+                skills: [{ code: 'frenzy' }],
                 primary: 'general,mutation,strength', secondary: 'agility,devious',
             },
             {
-                name: 'rejeton sanglant', keywords: 'rejeton,gros_bras', quantity: 1, cost: 160000,
+                code: 'bloodspawn', keywords: ['spawn', 'big_guy'], quantity: 1, cost: 160000,
                 move: 5, strength: 5, agility: 4, passing: 6, armour: 9,
-                skills: ['griffes', 'frénésie', 'solitaire (4+)', 'châtaigne', 'fureur débridée'],
+                skills: [{ code: 'claws' }, { code: 'frenzy' }, { code: 'loner', threshold: 4 }, { code: 'mighty_blow' }, { code: 'unchannelled_fury' }],
                 primary: 'mutation,strength', secondary: 'agility,general',
             },
         ],
     },
-    'hommes-lézards': {
+    lizardmen: {
         reroll_cost: 70000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart skink', keywords: 'homme-lézard,trois-quart', quantity: 16, cost: 60000,
+                code: 'skink_lineman', keywords: ['lizardman', 'lineman'], quantity: 16, cost: 60000,
                 move: 8, strength: 2, agility: 3, passing: 4, armour: 8,
-                skills: ['esquive', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'titchy' }],
                 primary: 'agility', secondary: 'general,devious,passing,strength',
             },
             {
-                name: 'skink caméléon', keywords: 'homme-lézard,lanceur', quantity: 2, cost: 70000,
+                code: 'chameleon_skink', keywords: ['lizardman', 'thrower'], quantity: 2, cost: 70000,
                 move: 7, strength: 2, agility: 3, passing: 3, armour: 8,
-                skills: ['esquive', 'sur le ballon', 'poursuite', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'on_the_ball' }, { code: 'shadowing' }, { code: 'titchy' }],
                 primary: 'agility,passing', secondary: 'general,devious,strength',
             },
             {
-                name: 'bloqueur saurus', keywords: 'homme-lézard', quantity: 6, cost: 90000,
+                code: 'saurus_blocker', keywords: ['lizardman'], quantity: 6, cost: 90000,
                 move: 6, strength: 4, agility: 5, passing: 6, armour: 10,
-                skills: ['juggernaut', 'instable'],
+                skills: [{ code: 'juggernaut' }, { code: 'unsteady' }],
                 primary: 'general,strength', secondary: 'agility',
             },
             {
-                name: 'kroxigor', keywords: 'homme-lézard,gros_bras', quantity: 1, cost: 140000,
+                code: 'kroxigor', keywords: ['lizardman', 'big_guy'], quantity: 1, cost: 140000,
                 move: 6, strength: 5, agility: 5, passing: 6, armour: 10,
-                skills: ['cerveau lent', 'solitaire (4+)', 'châtaigne', 'queue préhensible', 'crâne épais'],
+                skills: [{ code: 'bone_head' }, { code: 'loner', threshold: 4 }, { code: 'mighty_blow' }, { code: 'prehensile_tail' }, { code: 'thick_skull' }],
                 primary: 'strength', secondary: 'agility,general',
             },
         ],
     },
-    'horreurs nécromantiques': {
+    necromantic_horrors: {
         reroll_cost: 70000,
         apothecary: false,
         players: [
             {
-                name: 'trois-quart zombie', keywords: 'humain,trois-quart,mort-vivant,zombie', quantity: 16, cost: 40000,
+                code: 'zombie_lineman', keywords: ['human', 'lineman', 'undead', 'zombie'], quantity: 16, cost: 40000,
                 move: 4, strength: 3, agility: 4, passing: 6, armour: 9,
-                skills: ['fourchette', 'régénération', 'instable'],
+                skills: [{ code: 'eye_gouge' }, { code: 'regeneration' }, { code: 'unsteady' }],
                 primary: 'devious,general', secondary: 'agility,strength',
             },
             {
-                name: 'coureur goule', keywords: 'goule,coureur,mort-vivant', quantity: 2, cost: 75000,
+                code: 'ghoul_runner', keywords: ['ghoul', 'runner', 'undead'], quantity: 2, cost: 75000,
                 move: 7, strength: 3, agility: 3, passing: 3, armour: 8,
-                skills: ['esquive', 'régénération'],
+                skills: [{ code: 'dodge' }, { code: 'regeneration' }],
                 primary: 'agility,general', secondary: 'devious,passing,strength',
             },
             {
-                name: 'spectre', keywords: 'spectre,bloqueur,mort-vivant', quantity: 2, cost: 85000,
+                code: 'wraith', keywords: ['wraith', 'blocker', 'undead'], quantity: 2, cost: 85000,
                 move: 6, strength: 3, agility: 3, passing: 0, armour: 9,
-                skills: ['blocage', 'répulsion', 'sans ballon', 'glissade contrôlée', 'régénération'],
+                skills: [{ code: 'block' }, { code: 'foul_appearance' }, { code: 'no_ball' }, { code: 'sidestep' }, { code: 'regeneration' }],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'golem de chair', keywords: 'amalgame,bloqueur,mort-vivant', quantity: 2, cost: 110000,
+                code: 'flesh_golem', keywords: ['flesh_golem', 'blocker', 'undead'], quantity: 2, cost: 110000,
                 move: 4, strength: 4, agility: 4, passing: 6, armour: 10,
-                skills: ['régénération', 'stabilité', 'crâne épais', 'instable'],
+                skills: [{ code: 'regeneration' }, { code: 'stand_firm' }, { code: 'thick_skull' }, { code: 'unsteady' }],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'loup-garou', keywords: 'loup-garou,blitzer,mort-vivant', quantity: 2, cost: 120000,
+                code: 'werewolf', keywords: ['werewolf', 'blitzer', 'undead'], quantity: 2, cost: 120000,
                 move: 8, strength: 3, agility: 3, passing: 3, armour: 9,
-                skills: ['griffes', 'frénésie', 'régénération'],
+                skills: [{ code: 'claws' }, { code: 'frenzy' }, { code: 'regeneration' }],
                 primary: 'agility,general', secondary: 'devious,passing,strength',
             },
         ],
     },
-    'nordiques': {
+    norse: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'pillard nordique', keywords: 'humain,trois-quart', quantity: 16, cost: 50000,
+                code: 'norse_raider_lineman', keywords: ['human', 'lineman'], quantity: 16, cost: 50000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 8,
-                skills: ['blocage', 'ivrogne', 'crâne épais', 'instable'],
+                skills: [{ code: 'block' }, { code: 'drunkard' }, { code: 'thick_skull' }, { code: 'unsteady' }],
                 primary: 'general', secondary: 'agility,passing,strength',
             },
             {
-                name: 'sanglier de secours', keywords: 'animal,spécial', quantity: 2, cost: 20000,
+                code: 'beer_boar', keywords: ['animal', 'special'], quantity: 2, cost: 20000,
                 move: 5, strength: 1, agility: 3, passing: 0, armour: 6,
-                skills: ['esquive', 'sans ballon', 'petit remontant', 'minus', 'microbe'],
+                skills: [{ code: 'dodge' }, { code: 'no_ball' }, { code: 'pick_me_up' }, { code: 'titchy' }, { code: 'stunty' }],
                 primary: '', secondary: 'agility',
             },
             {
-                name: 'berserker nordique', keywords: 'humain,blitzer', quantity: 2, cost: 90000,
+                code: 'norse_berserker', keywords: ['human', 'blitzer'], quantity: 2, cost: 90000,
                 move: 6, strength: 3, agility: 3, passing: 5, armour: 8,
-                skills: ['blocage', 'frénésie', 'rétablissement'],
+                skills: [{ code: 'block' }, { code: 'frenzy' }, { code: 'jump_up' }],
                 primary: 'general,strength', secondary: 'agility,passing',
             },
             {
-                name: 'valkyrie', keywords: 'humain,receveur,lanceur', quantity: 2, cost: 95000,
+                code: 'valkyrie', keywords: ['human', 'catcher', 'thrower'], quantity: 2, cost: 95000,
                 move: 7, strength: 3, agility: 3, passing: 3, armour: 8,
-                skills: ['réception', 'intrépide', 'passe', 'arracher le ballon'],
+                skills: [{ code: 'catch' }, { code: 'dauntless' }, { code: 'pass' }, { code: 'strip_ball' }],
                 primary: 'agility,general,passing', secondary: 'strength',
             },
             {
-                name: 'ulfwerener', keywords: 'humain,bloqueur', quantity: 2, cost: 105000,
+                code: 'ulfwerener', keywords: ['human', 'blocker'], quantity: 2, cost: 105000,
                 move: 6, strength: 4, agility: 4, passing: 6, armour: 9,
-                skills: ['frénésie', 'instable'],
+                skills: [{ code: 'frenzy' }, { code: 'unsteady' }],
                 primary: 'general,strength', secondary: 'agility',
             },
             {
-                name: 'yéti', keywords: 'yéti,gros_bras', quantity: 1, cost: 140000,
+                code: 'yhetee', keywords: ['yhetee', 'big_guy'], quantity: 1, cost: 140000,
                 move: 5, strength: 5, agility: 4, passing: 6, armour: 9,
-                skills: ['griffes', 'frénésie', 'présence perturbante', 'solitaire (4+)', 'fureur débridée'],
+                skills: [{ code: 'claws' }, { code: 'frenzy' }, { code: 'disturbing_presence' }, { code: 'loner', threshold: 4 }, { code: 'unchannelled_fury' }],
                 primary: 'strength', secondary: 'agility,general',
             },
         ],
     },
-    'nurgle': {
+    nurgle: {
         reroll_cost: 60000,
         apothecary: false,
         players: [
             {
-                name: 'trois-quart putrescent', keywords: 'humain,trois-quart', quantity: 16, cost: 40000,
+                code: 'rotter', keywords: ['human', 'lineman'], quantity: 16, cost: 40000,
                 move: 5, strength: 3, agility: 4, passing: 6, armour: 9,
-                skills: ['décomposition', 'contagieux'],
+                skills: [{ code: 'decay' }, { code: 'infected' }],
                 primary: 'devious,general,mutation', secondary: 'agility,strength',
             },
             {
-                name: 'pestigor', keywords: 'homme-bête,coureur', quantity: 2, cost: 70000,
+                code: 'pestigor', keywords: ['beastman', 'runner'], quantity: 2, cost: 70000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 9,
-                skills: ['cornes', 'contagieux', 'régénération', 'appuis sûrs', 'crâne épais'],
+                skills: [{ code: 'horns' }, { code: 'infected' }, { code: 'regeneration' }, { code: 'steady_footing' }, { code: 'thick_skull' }],
                 primary: 'general,mutation,strength', secondary: 'agility,devious,passing',
             },
             {
-                name: 'boursouflé', keywords: 'humain,bloqueur', quantity: 4, cost: 110000,
+                code: 'bloater', keywords: ['human', 'blocker'], quantity: 4, cost: 110000,
                 move: 4, strength: 4, agility: 4, passing: 6, armour: 10,
-                skills: ['présence perturbante', 'répulsion', 'contagieux', 'régénération', 'stabilité', 'instable'],
+                skills: [{ code: 'disturbing_presence' }, { code: 'foul_appearance' }, { code: 'infected' }, { code: 'regeneration' }, { code: 'stand_firm' }, { code: 'unsteady' }],
                 primary: 'general,mutation,strength', secondary: 'agility,devious',
             },
             {
-                name: 'rejeton putride', keywords: 'rejeton,gros_bras', quantity: 1, cost: 140000,
+                code: 'rotspawn', keywords: ['spawn', 'big_guy'], quantity: 1, cost: 140000,
                 move: 4, strength: 5, agility: 5, passing: 6, armour: 10,
-                skills: [
-                    'présence perturbante', 'répulsion', 'solitaire (4+)', 'châtaigne',
-                    'contagieux', 'petit remontant', 'gros débile', 'régénération', 'tentacules',
-                ],
+                skills: [{ code: 'disturbing_presence' }, { code: 'foul_appearance' }, { code: 'loner', threshold: 4 }, { code: 'mighty_blow' }, { code: 'infected' }, { code: 'pick_me_up' }, { code: 'really_stupid' }, { code: 'regeneration' }, { code: 'tentacles' }],
                 primary: 'strength', secondary: 'devious,general,mutation',
             },
         ],
     },
-    'ogres': {
+    ogres: {
         reroll_cost: 70000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart gnoblar', keywords: 'gnoblar,trois-quart', quantity: 16, cost: 15000,
+                code: 'gnoblar', keywords: ['gnoblar', 'lineman'], quantity: 16, cost: 15000,
                 move: 5, strength: 1, agility: 3, passing: 4, armour: 6,
-                skills: ['esquive', 'poids plume', 'glissade contrôlée', 'minus', 'microbe'],
+                skills: [{ code: 'dodge' }, { code: 'right_stuff' }, { code: 'sidestep' }, { code: 'titchy' }, { code: 'stunty' }],
                 primary: 'agility,devious', secondary: 'general',
             },
             {
-                name: 'bloqueur ogre', keywords: 'ogre,bloqueur,gros_bras', quantity: 5, cost: 140000,
+                code: 'ogre_blocker', keywords: ['ogre', 'blocker', 'big_guy'], quantity: 5, cost: 140000,
                 move: 5, strength: 5, agility: 4, passing: 5, armour: 10,
-                skills: ['cerveau lent', 'châtaigne', 'crâne épais', 'lancer de coéquipier'],
+                skills: [{ code: 'bone_head' }, { code: 'mighty_blow' }, { code: 'thick_skull' }, { code: 'throw_team_mate' }],
                 primary: 'strength', secondary: 'agility,devious,general,passing',
             },
             {
-                name: 'botte-nabot ogre', keywords: 'ogre,lanceur,gros_bras', quantity: 1, cost: 145000,
+                code: 'runt_punter', keywords: ['ogre', 'thrower', 'big_guy'], quantity: 1, cost: 145000,
                 move: 5, strength: 5, agility: 4, passing: 4, armour: 10,
-                skills: ['cerveau lent', 'botter de coéquipier', 'châtaigne', 'crâne épais'],
+                skills: [{ code: 'bone_head' }, { code: 'kick_team_mate' }, { code: 'mighty_blow' }, { code: 'thick_skull' }],
                 primary: 'passing,strength', secondary: 'agility,devious,general',
             },
         ],
     },
-    'orques': {
+    orc: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart orque', keywords: 'orque,trois-quart', quantity: 16, cost: 50000,
+                code: 'orc_lineman', keywords: ['orc', 'lineman'], quantity: 16, cost: 50000,
                 move: 5, strength: 3, agility: 3, passing: 4, armour: 10,
                 skills: [],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'trois-quart gobelin', keywords: 'gobelin,trois-quart', quantity: 4, cost: 40000,
+                code: 'goblin_lineman', keywords: ['goblin', 'lineman'], quantity: 4, cost: 40000,
                 move: 6, strength: 2, agility: 3, passing: 3, armour: 8,
-                skills: ['esquive', 'poids plume', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'right_stuff' }, { code: 'titchy' }],
                 primary: 'agility,devious', secondary: 'general,passing,strength',
             },
             {
-                name: 'lanceur orque', keywords: 'orque,lanceur', quantity: 2, cost: 75000,
+                code: 'orc_thrower', keywords: ['orc', 'thrower'], quantity: 2, cost: 75000,
                 move: 6, strength: 3, agility: 3, passing: 3, armour: 9,
-                skills: ['passe', 'prise sûre'],
+                skills: [{ code: 'pass' }, { code: 'sure_hands' }],
                 primary: 'general,passing', secondary: 'agility,devious,strength',
             },
             {
-                name: 'blitzer orque', keywords: 'orque,blitzer', quantity: 2, cost: 85000,
+                code: 'orc_blitzer', keywords: ['orc', 'blitzer'], quantity: 2, cost: 85000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 10,
-                skills: ['blocage', 'esquive en force'],
+                skills: [{ code: 'block' }, { code: 'break_tackle' }],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'bloqueur kosto', keywords: 'orque,bloqueur', quantity: 2, cost: 95000,
+                code: 'orc_big_un', keywords: ['orc', 'blocker'], quantity: 2, cost: 95000,
                 move: 5, strength: 4, agility: 4, passing: 6, armour: 10,
-                skills: ['châtaigne', 'provocation', 'crâne épais', 'instable'],
+                skills: [{ code: 'mighty_blow' }, { code: 'taunt' }, { code: 'thick_skull' }, { code: 'unsteady' }],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'troll', keywords: 'troll,gros_bras', quantity: 1, cost: 115000,
+                code: 'untrained_troll', keywords: ['troll', 'big_guy'], quantity: 1, cost: 115000,
                 move: 4, strength: 5, agility: 5, passing: 5, armour: 10,
-                skills: ['toujours affamé', 'solitaire (4+)', 'châtaigne', 'gerbe de vomi', 'gros débile', 'régénération', 'lancer de coéquipier'],
+                skills: [{ code: 'always_hungry' }, { code: 'loner', threshold: 4 }, { code: 'mighty_blow' }, { code: 'projectile_vomit' }, { code: 'really_stupid' }, { code: 'regeneration' }, { code: 'throw_team_mate' }],
                 primary: 'strength', secondary: 'agility,general,passing',
             },
         ],
     },
-    'morts ambulants': {
+    shambling_undead: {
         reroll_cost: 70000,
         apothecary: false,
         players: [
             {
-                name: 'trois-quart squelette', keywords: 'humain,mort-vivant,squelette,trois-quart', quantity: 16, cost: 40000,
+                code: 'skeleton_lineman', keywords: ['human', 'undead', 'skeleton', 'lineman'], quantity: 16, cost: 40000,
                 move: 5, strength: 3, agility: 4, passing: 6, armour: 8,
-                skills: ['régénération', 'crâne épais'],
+                skills: [{ code: 'regeneration' }, { code: 'thick_skull' }],
                 primary: 'general', secondary: 'agility,devious,strength',
             },
             {
-                name: 'trois-quart zombie', keywords: 'humain,mort-vivant,zombie,trois-quart', quantity: 16, cost: 40000,
+                code: 'zombie_lineman', keywords: ['human', 'undead', 'zombie', 'lineman'], quantity: 16, cost: 40000,
                 move: 4, strength: 3, agility: 4, passing: 6, armour: 9,
-                skills: ['fourchette', 'régénération', 'instable'],
+                skills: [{ code: 'eye_gouge' }, { code: 'regeneration' }, { code: 'unsteady' }],
                 primary: 'devious,general', secondary: 'agility,strength',
             },
             {
-                name: 'coureur goule', keywords: 'goule,coureur,mort-vivant', quantity: 2, cost: 75000,
+                code: 'ghoul_runner', keywords: ['ghoul', 'runner', 'undead'], quantity: 2, cost: 75000,
                 move: 7, strength: 3, agility: 3, passing: 3, armour: 8,
-                skills: ['esquive', 'régénération'],
+                skills: [{ code: 'dodge' }, { code: 'regeneration' }],
                 primary: 'agility,general', secondary: 'devious,passing,strength',
             },
             {
-                name: 'blitzer revenant', keywords: 'humain,squelette,blitzer,mort-vivant', quantity: 2, cost: 95000,
+                code: 'wight_blitzer', keywords: ['human', 'skeleton', 'blitzer', 'undead'], quantity: 2, cost: 95000,
                 move: 6, strength: 3, agility: 3, passing: 5, armour: 9,
-                skills: ['blocage', 'régénération', 'tacle', 'crâne épais'],
+                skills: [{ code: 'block' }, { code: 'regeneration' }, { code: 'tackle' }, { code: 'thick_skull' }],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'momie', keywords: 'humain,mort-vivant,bloqueur,gros_bras', quantity: 2, cost: 125000,
+                code: 'mummy', keywords: ['human', 'undead', 'blocker', 'big_guy'], quantity: 2, cost: 125000,
                 move: 3, strength: 5, agility: 5, passing: 6, armour: 10,
-                skills: ['châtaigne', 'régénération'],
+                skills: [{ code: 'mighty_blow' }, { code: 'regeneration' }],
                 primary: 'strength', secondary: 'agility,general',
             },
         ],
     },
-    'skavens': {
+    skaven: {
         reroll_cost: 50000,
         apothecary: true,
         players: [
             {
-                name: 'rat des clans skaven', keywords: 'skaven,trois-quart', quantity: 16, cost: 50000,
+                code: 'skaven_lineman', keywords: ['skaven', 'lineman'], quantity: 16, cost: 50000,
                 move: 7, strength: 3, agility: 3, passing: 4, armour: 8,
                 skills: [],
                 primary: 'devious,general', secondary: 'agility,mutation,strength',
             },
             {
-                name: 'lanceur skaven', keywords: 'skaven,lanceur', quantity: 2, cost: 80000,
+                code: 'skaven_thrower', keywords: ['skaven', 'thrower'], quantity: 2, cost: 80000,
                 move: 7, strength: 3, agility: 3, passing: 2, armour: 8,
-                skills: ['passe', 'prise sûre'],
+                skills: [{ code: 'pass' }, { code: 'sure_hands' }],
                 primary: 'general,passing', secondary: 'agility,devious,mutation,strength',
             },
             {
-                name: 'coureur d\'égouts', keywords: 'skaven,coureur', quantity: 2, cost: 85000,
+                code: 'skaven_gutter_runner', keywords: ['skaven', 'runner'], quantity: 2, cost: 85000,
                 move: 9, strength: 2, agility: 2, passing: 4, armour: 8,
-                skills: ['esquive', 'poignard'],
+                skills: [{ code: 'dodge' }, { code: 'stab' }],
                 primary: 'agility,devious,general', secondary: 'mutation,strength',
             },
             {
-                name: 'blitzer skaven', keywords: 'skaven,blitzer', quantity: 2, cost: 90000,
+                code: 'skaven_blitzer', keywords: ['skaven', 'blitzer'], quantity: 2, cost: 90000,
                 move: 8, strength: 3, agility: 3, passing: 4, armour: 9,
-                skills: ['blocage', 'arracher le ballon'],
+                skills: [{ code: 'block' }, { code: 'strip_ball' }],
                 primary: 'general,strength', secondary: 'agility,devious,mutation',
             },
             {
-                name: 'rat-ogre', keywords: 'skaven,gros_bras', quantity: 1, cost: 150000,
+                code: 'rat_ogre', keywords: ['skaven', 'big_guy'], quantity: 1, cost: 150000,
                 move: 6, strength: 5, agility: 4, passing: 6, armour: 9,
-                skills: ['sauvagerie animale', 'frénésie', 'solitaire (4+)', 'châtaigne', 'queue préhensible'],
+                skills: [{ code: 'animal_savagery' }, { code: 'frenzy' }, { code: 'loner', threshold: 4 }, { code: 'mighty_blow' }, { code: 'prehensile_tail' }],
                 primary: 'strength', secondary: 'agility,general,mutation',
             },
         ],
     },
-    'snotlings': {
+    snotlings: {
         reroll_cost: 70000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart snotling', keywords: 'snotling,trois-quart', quantity: 16, cost: 15000,
+                code: 'snotling_lineman', keywords: ['snotling', 'lineman'], quantity: 16, cost: 15000,
                 move: 5, strength: 1, agility: 3, passing: 4, armour: 6,
-                skills: ['esquive', 'insignifiant', 'poids plume', 'glissade contrôlée', 'minus', 'microbe'],
+                skills: [{ code: 'dodge' }, { code: 'insignificant' }, { code: 'right_stuff' }, { code: 'sidestep' }, { code: 'titchy' }, { code: 'stunty' }],
                 primary: 'agility,devious', secondary: 'general',
             },
             {
-                name: 'r\'bondisseur', keywords: 'snotlng,spécial', quantity: 2, cost: 20000,
+                code: 'fun_hoppa', keywords: ['snotling', 'special'], quantity: 2, cost: 20000,
                 move: 6, strength: 1, agility: 3, passing: 4, armour: 6,
-                skills: ['esquive', 'minus', 'monté sur ressort', 'poids plume', 'glissade contrôlée'],
+                skills: [{ code: 'dodge' }, { code: 'titchy' }, { code: 'pogo' }, { code: 'right_stuff' }, { code: 'sidestep' }],
                 primary: 'agility,devious', secondary: 'general',
             },
             {
-                name: 'échassier', keywords: 'snotling,coureur', quantity: 2, cost: 20000,
+                code: 'stilty_runna', keywords: ['snotling', 'runner'], quantity: 2, cost: 20000,
                 move: 6, strength: 1, agility: 3, passing: 4, armour: 6,
-                skills: ['esquive', 'poids plume', 'glissade contrôlée', 'sprint', 'minus'],
+                skills: [{ code: 'dodge' }, { code: 'right_stuff' }, { code: 'sidestep' }, { code: 'sprint' }, { code: 'titchy' }],
                 primary: 'agility,devious', secondary: 'general',
             },
             {
-                name: 'lance-champis', keywords: 'snotling,spécial', quantity: 2, cost: 30000,
+                code: 'fungus_flinga', keywords: ['snotling', 'special'], quantity: 2, cost: 30000,
                 move: 5, strength: 1, agility: 3, passing: 4, armour: 6,
-                skills: ['bombardier', 'poids plume', 'esquive', 'arme secrète', 'glissade contrôlée', 'minus', 'microbe'],
+                skills: [{ code: 'bombardier' }, { code: 'right_stuff' }, { code: 'dodge' }, { code: 'secret_weapon' }, { code: 'sidestep' }, { code: 'titchy' }, { code: 'stunty' }],
                 primary: 'agility,devious,passing', secondary: 'general',
             },
             {
-                name: 'chariot à pompe', keywords: 'snotling,gros_bras,spécial', quantity: 2, cost: 100000,
+                code: 'pump_wagon', keywords: ['snotling', 'big_guy', 'special'], quantity: 2, cost: 100000,
                 move: 5, strength: 5, agility: 5, passing: 6, armour: 9,
-                skills: ['joueur déloyal', 'juggernaut', 'châtaigne', 'gros débile', 'stabilité'],
+                skills: [{ code: 'dirty_player' }, { code: 'juggernaut' }, { code: 'mighty_blow' }, { code: 'really_stupid' }, { code: 'stand_firm' }],
                 primary: 'devious,strength', secondary: 'agility,general',
             },
             {
-                name: 'troll entraîné', keywords: 'troll,gros_bras', quantity: 1, cost: 115000,
+                code: 'trained_troll', keywords: ['troll', 'big_guy'], quantity: 1, cost: 115000,
                 move: 4, strength: 5, agility: 5, passing: 5, armour: 10,
-                skills: ['toujours affamé', 'châtaigne', 'gerbe de vomi', 'gros débile', 'régénération', 'lancer de coéquipier'],
+                skills: [{ code: 'always_hungry' }, { code: 'mighty_blow' }, { code: 'projectile_vomit' }, { code: 'really_stupid' }, { code: 'regeneration' }, { code: 'throw_team_mate' }],
                 primary: 'strength', secondary: 'agility,general,passing',
             },
         ],
     },
-    'rois des tombes': {
+    tomb_kings: {
         reroll_cost: 60000,
         apothecary: false,
         players: [
             {
-                name: 'trois-quart squelette', keywords: 'humain,squelette,trois-quart,mort-vivant', quantity: 16, cost: 40000,
+                code: 'skeleton_lineman', keywords: ['human', 'skeleton', 'lineman', 'undead'], quantity: 16, cost: 40000,
                 move: 5, strength: 3, agility: 4, passing: 6, armour: 8,
-                skills: ['régénération', 'crâne épais'],
+                skills: [{ code: 'regeneration' }, { code: 'thick_skull' }],
                 primary: 'general', secondary: 'agility,devious,strength',
             },
             {
-                name: 'lanceur des rois des tombes', keywords: 'humain,squelette,lanceur,mort-vivant', quantity: 2, cost: 65000,
+                code: 'tomb_king_thrower', keywords: ['human', 'skeleton', 'thrower', 'undead'], quantity: 2, cost: 65000,
                 move: 6, strength: 3, agility: 4, passing: 3, armour: 9,
-                skills: ['passe', 'régénération', 'prise sûre', 'crâne épais'],
+                skills: [{ code: 'pass' }, { code: 'regeneration' }, { code: 'sure_hands' }, { code: 'thick_skull' }],
                 primary: 'general,passing', secondary: 'agility,devious,strength',
             },
             {
-                name: 'blitzer des rois des tombes', keywords: 'humain,squelette,blitzer,mort-vivant', quantity: 2, cost: 85000,
+                code: 'tomb_king_blitzer', keywords: ['human', 'skeleton', 'blitzer', 'undead'], quantity: 2, cost: 85000,
                 move: 6, strength: 3, agility: 4, passing: 5, armour: 9,
-                skills: ['blocage', 'régénération', 'crâne épais'],
+                skills: [{ code: 'block' }, { code: 'regeneration' }, { code: 'thick_skull' }],
                 primary: 'general,strength', secondary: 'agility,devious',
             },
             {
-                name: 'gardien des tombes', keywords: 'humain,gros_bras,bloqueur,mort-vivant', quantity: 4, cost: 115000,
+                code: 'tomb_guardian', keywords: ['human', 'big_guy', 'blocker', 'undead'], quantity: 4, cost: 115000,
                 move: 4, strength: 5, agility: 5, passing: 6, armour: 10,
-                skills: ['bagarreur', 'décomposition', 'régénération'],
+                skills: [{ code: 'brawler' }, { code: 'decay' }, { code: 'regeneration' }],
                 primary: 'strength', secondary: 'agility,general',
             },
         ],
     },
-    'vampires': {
+    vampires: {
         reroll_cost: 60000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart sbire', keywords: 'humain,trois-quart,sbire', quantity: 16, cost: 40000,
+                code: 'thrall_lineman', keywords: ['human', 'lineman', 'thrall'], quantity: 16, cost: 40000,
                 move: 6, strength: 3, agility: 3, passing: 4, armour: 8,
                 skills: [],
                 primary: 'general', secondary: 'agility,strength',
             },
             {
-                name: 'coureur vampire', keywords: 'vampire,coureur,mort-vivant', quantity: 2, cost: 100000,
+                code: 'vampire_runner', keywords: ['vampire', 'runner', 'undead'], quantity: 2, cost: 100000,
                 move: 8, strength: 3, agility: 2, passing: 3, armour: 8,
-                skills: ['soif de sang (2+)', 'regard hypnotique', 'régénération'],
+                skills: [{ code: 'blood_lust', threshold: 2 }, { code: 'hypnotic_gaze' }, { code: 'regeneration' }],
                 primary: 'agility,general', secondary: 'passing,strength',
             },
             {
-                name: 'lanceur vampire', keywords: 'vampire,lanceur,mort-vivant', quantity: 2, cost: 110000,
+                code: 'vampire_thrower', keywords: ['vampire', 'thrower', 'undead'], quantity: 2, cost: 110000,
                 move: 6, strength: 4, agility: 2, passing: 2, armour: 9,
-                skills: ['soif de sang (2+)', 'regard hypnotique', 'passe', 'régénération'],
+                skills: [{ code: 'blood_lust', threshold: 2 }, { code: 'hypnotic_gaze' }, { code: 'pass' }, { code: 'regeneration' }],
                 primary: 'agility, general, passing', secondary: 'strength',
             },
             {
-                name: 'blitzer vampire', keywords: 'vampire,blitzer,mort-vivant', quantity: 2, cost: 110000,
+                code: 'vampire_blitzer', keywords: ['vampire', 'blitzer', 'undead'], quantity: 2, cost: 110000,
                 move: 6, strength: 4, agility: 2, passing: 4, armour: 9,
-                skills: ['soif de sang (3+)', 'regard hypnotique', 'juggernaut', 'régénération'],
+                skills: [{ code: 'blood_lust', threshold: 3 }, { code: 'hypnotic_gaze' }, { code: 'juggernaut' }, { code: 'regeneration' }],
                 primary: 'agility,general,strength', secondary: '',
             },
             {
-                name: 'vargheist', keywords: 'vampire,gros_bras,mort-vivant', quantity: 1, cost: 150000,
+                code: 'vargheist', keywords: ['vampire', 'big_guy', 'undead'], quantity: 1, cost: 150000,
                 move: 5, strength: 5, agility: 4, passing: 6, armour: 10,
-                skills: ['soif de sang (3+)', 'griffes', 'frénésie', 'solitaire (4+)', 'régénération'],
+                skills: [{ code: 'blood_lust', threshold: 3 }, { code: 'claws' }, { code: 'frenzy' }, { code: 'loner', threshold: 4 }, { code: 'regeneration' }],
                 primary: 'strength', secondary: 'agility,general',
             },
         ],
     },
-    'elfes sylvains': {
+    wood_elf: {
         reroll_cost: 50000,
         apothecary: true,
         players: [
             {
-                name: 'trois-quart elfe sylvain', keywords: 'elfe,trois-quart', quantity: 16, cost: 65000,
+                code: 'wood_elf_lineman', keywords: ['elf', 'lineman'], quantity: 16, cost: 65000,
                 move: 7, strength: 3, agility: 2, passing: 3, armour: 8,
                 skills: [],
                 primary: 'agility,general', secondary: 'strength',
             },
             {
-                name: 'lanceur elfe sylvain', keywords: 'elfe,lanceur', quantity: 2, cost: 85000,
+                code: 'wood_elf_thrower', keywords: ['elf', 'thrower'], quantity: 2, cost: 85000,
                 move: 7, strength: 3, agility: 2, passing: 2, armour: 8,
-                skills: ['passe', 'libération contrôlée'],
+                skills: [{ code: 'pass' }, { code: 'safe_pair_of_hands' }],
                 primary: 'agility,general,passing', secondary: 'strength',
             },
             {
-                name: 'receveur elfe sylvain', keywords: 'elfe,receveur', quantity: 2, cost: 90000,
+                code: 'wood_elf_catcher', keywords: ['elf', 'catcher'], quantity: 2, cost: 90000,
                 move: 8, strength: 2, agility: 2, passing: 3, armour: 8,
-                skills: ['réception', 'esquive', 'sprint'],
+                skills: [{ code: 'catch' }, { code: 'dodge' }, { code: 'sprint' }],
                 primary: 'agility,general', secondary: 'passing,strength',
             },
             {
-                name: 'danseur de guerre', keywords: 'elfe,blitzer', quantity: 2, cost: 130000,
+                code: 'wardancer', keywords: ['elf', 'blitzer'], quantity: 2, cost: 130000,
                 move: 8, strength: 3, agility: 2, passing: 3, armour: 8,
-                skills: ['blocage', 'esquive', 'saut'],
+                skills: [{ code: 'block' }, { code: 'dodge' }, { code: 'leap' }],
                 primary: 'agility,general', secondary: 'passing,strength',
             },
             {
-                name: 'homme-arbre de la loren', keywords: 'homme-arbre,gros_bras', quantity: 1, cost: 120000,
+                code: 'loren_forest_treeman', keywords: ['treeman', 'big_guy'], quantity: 1, cost: 120000,
                 move: 2, strength: 6, agility: 5, passing: 5, armour: 11,
-                skills: [
-                    'solitaire (4+)', 'châtaigne', 'stabilité', 'bras musclé',
-                    'prendre racine', 'crâne épais', 'lancer de coéquipier',
-                ],
+                skills: [{ code: 'loner', threshold: 4 }, { code: 'mighty_blow' }, { code: 'stand_firm' }, { code: 'strong_arm' }, { code: 'take_root' }, { code: 'thick_skull' }, { code: 'throw_team_mate' }],
                 primary: 'strength', secondary: 'agility,general,passing',
             },
         ],

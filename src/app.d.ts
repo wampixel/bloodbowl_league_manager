@@ -1,17 +1,15 @@
-// See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
+import type { Locale } from '$lib/i18n';
+
 declare global {
     namespace App {
-        // interface Error {}
         interface Locals {
-            user?: string
+            user?: { uid: string, username: string, email: string }
+            locale: Locale
         }
-        // interface PageData {}
         interface PageState {
-            modal: boolean
-            path: string
+            modal?: boolean
+            path?: string
         }
-        // interface Platform {}
     }
 }
 

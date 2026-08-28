@@ -5,8 +5,36 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1784750382429,
-      "tag": "0000_strange_starbolt",
+      "when": 1787341567373,
+      "tag": "0000_jittery_namora",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1787600342669,
+      "tag": "0001_square_corsair",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1787850411182,
+      "tag": "0002_open_venus",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1787853743562,
+      "tag": "0003_unknown_corsair",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1787920379409,
+      "tag": "0004_regular_wonder_man",
       "breakpoints": true
     }
   ]

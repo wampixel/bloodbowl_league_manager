@@ -20,6 +20,7 @@ export default defineConfig(
         rules: {
             '@stylistic/semi': ['error', 'always'],
             '@stylistic/indent': ['error', 4],
+            '@stylistic/indent-binary-ops': ['error', 4],
         },
     },
     {

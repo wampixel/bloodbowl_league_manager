@@ -1,13 +1,12 @@
 import { redirect } from '@sveltejs/kit';
 
-import { del } from '$lib/server/db/query/session';
+import { SESSION_COOKIE, destroySession } from '$lib/server/session';
 
-export const POST = async ({ cookies }) => {
-    const sessionId = cookies.get('session');
-    if (sessionId) {
-        await del(sessionId);
-        cookies.delete('session', { path: '/' });
-    }
+import type { RequestHandler } from './$types';
 
-    throw redirect(303, '/login');
+export const POST: RequestHandler = async ({ cookies }) => {
+    const token = cookies.get(SESSION_COOKIE);
+    if (token) await destroySession(token);
+    cookies.delete(SESSION_COOKIE, { path: '/' });
+    redirect(303, '/login');
 };

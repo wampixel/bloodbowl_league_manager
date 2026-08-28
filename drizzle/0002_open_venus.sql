@@ -1,0 +1,1 @@
+ALTER TABLE "league"."team_player" ADD COLUMN "journeyman" boolean DEFAULT false NOT NULL;

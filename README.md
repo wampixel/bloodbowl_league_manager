@@ -1,82 +1,97 @@
-# BLoodbowl League manager
+# Bloodbowl League Manager
 
-This webapp can be used to manage your bloobbowl league. With this webapp, you can:
+[![CI](https://github.com/wampixel/bloodbowl_league_manager/actions/workflows/ci.yml/badge.svg?branch=rebuild/league-manager)](https://github.com/wampixel/bloodbowl_league_manager/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/wampixel/bloodbowl_league_manager/branch/rebuild/league-manager/graph/badge.svg)](https://codecov.io/gh/wampixel/bloodbowl_league_manager)
 
-- Create your own roster
-- manage your team
-- create your account
+Application web de gestion de ligues Blood Bowl : ligues, saisons et divisions, création et suivi
+des équipes, feuilles de match, classements.
 
-> The rulebook is mandatory, not all informations are provided.
+> Le livre de règles reste obligatoire : l'application ne reprend pas toutes les informations.
 
-## Database
+## Stack
 
-This project use PostgresDB with drizzle ORM.
+SvelteKit 2 + Svelte 5 (runes), TypeScript, Tailwind v4, Drizzle ORM sur PostgreSQL 18, Vitest et
+Playwright. Node 24 et Docker sont requis.
 
-Available npm scripts:
+## Configuration
 
-- `db:start` start the Postgres and pgAdmin containers (`docker compose up`)
-- `db:generate` create a new migration file
-- `db:push` apply the schema to the DB
-- `db:migrate` run migrations
-- `db:seed` populate the `rules` schema (skills, rosters, players)
-- `db:studio` open Drizzle Studio
+Trois fichiers d'environnement à créer à la racine, aucun n'est versionné. Les `CHANGE_ME` sont des
+placeholders : choisir ses propres valeurs.
 
-The seed is idempotent and is **not** run automatically; run `npm run db:seed` after the schema exists.
+`.env` — la webapp, `drizzle-kit` et le seed :
 
-## Run on dev
-
-To run this project on dev, you need docker.
-
-You'll need to create 3 env files:
-- `.env` (for webapp)
-- `.env.db` (for postgres)
-- `.env.pgadmin` (for pgadmin)
-
-with:
-
-`.env`
 ```sh
-DATABASE_URL="postgres://postgres:mybestpassw0rd!@localhost:5432/bb_manager"
-````
+DATABASE_URL="postgres://postgres:CHANGE_ME@localhost:5432/bb_manager"
+```
 
-`.env.db`
+`.env.db` — le conteneur Postgres :
+
 ```sh
 POSTGRES_USER="postgres"
-POSTGRES_PASSWORD="mybestpassw0rd!"
+POSTGRES_PASSWORD="CHANGE_ME"
 POSTGRES_DB="bb_manager"
 ```
 
-`.env.pgadmin`
+`.env.pgadmin` — le conteneur pgAdmin :
+
 ```sh
 PGADMIN_DEFAULT_EMAIL="admin@localhost.com"
-PGADMIN_DEFAULT_PASSWORD="MySecretPGADMINPassw0rd!"
+PGADMIN_DEFAULT_PASSWORD="CHANGE_ME"
 PGADMIN_DISABLE_POSTFIX="true"
 ```
 
-once files are created, set up the database and run the project:
+Le mot de passe de `.env.db` et celui de la `DATABASE_URL` doivent être identiques.
+
+## Démarrage
 
 ```sh
-npm run db:start   # start Postgres (and pgAdmin) via docker
-npm run db:push    # create the tables from the schema
-npm run db:seed    # load the rules data (skills, rosters, players)
-npm run dev        # start the app
+npm ci
+npm run db:setup   # démarre les conteneurs, applique les migrations, charge le seed
+npm run dev
 ```
 
-## Building
+`db:setup` enchaîne `db:start`, `db:migrate` et `db:seed`. Le seed est idempotent et n'est jamais
+lancé automatiquement par les autres commandes : après un `db:reset`, il faut le relancer.
 
-To create a production version of your app:
+pgAdmin écoute sur `http://127.0.0.1:15432`, Postgres sur `127.0.0.1:5432`.
+
+## Base de données
+
+- `db:start` / `db:stop` / `db:down` — cycle de vie des conteneurs.
+- `db:reset` — **détruit les volumes**, puis rejoue `db:setup`.
+- `db:generate` — génère un fichier de migration après modification de `src/lib/server/db/schema/`.
+- `db:migrate` — applique les migrations versionnées. C'est la seule voie : le schéma vit dans
+  `drizzle/`, on ne le pousse pas directement.
+- `db:seed` — charge les données de règles (compétences, rosters, joueurs).
+- `db:studio` — ouvre Drizzle Studio.
+
+La base doit tourner pour `dev`, `build` et tout ce qui touche `src/lib/server/db`.
+
+## Qualité
 
 ```sh
-npm run build
+npm run lint            # eslint
+npm run check           # svelte-check + typecheck
+npm run test            # tests unitaires (vitest)
+npm run test:coverage   # tests + couverture, seuil déclaré dans vite.config.ts
+npm run test:e2e        # playwright, le dossier e2e/ est encore vide
 ```
 
-You can preview the production build with `npm run preview`.
+La CI (`.github/workflows/ci.yml`) rejoue lint, check et couverture, puis publie le rapport sur
+Codecov. Elle tourne sans Postgres : les tests actuels sont purs.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Build
 
-## Roadmap
+```sh
+npm run build     # build de production
+npm run preview   # prévisualisation du build
+```
 
-- First, code
-- second: ?
-- TESTS
-- Last: deploy and enjoy
+Le déploiement demandera un [adaptateur](https://svelte.dev/docs/kit/adapters) adapté à la cible.
+
+## Documentation
+
+- [`CLAUDE.md`](CLAUDE.md) — architecture, conventions et pièges du projet.
+- [`docs/acces-ligue.md`](docs/acces-ligue.md) — découverte des ligues, lien d'invitation, adhésions.
+- [`docs/journeymen.md`](docs/journeymen.md) — complétion d'un effectif incomplet et limites actuelles.
+- [`docs/match-result.md`](docs/match-result.md) — saisie du résultat, validation, séquence d'après-match.

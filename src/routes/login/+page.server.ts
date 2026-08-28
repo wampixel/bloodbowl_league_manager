@@ -1,45 +1,44 @@
+import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
-import { eq } from 'drizzle-orm';
-import { fail } from '@sveltejs/kit';
-import { dev } from '$app/environment';
 
-import { db } from '$lib/server/db';
-import { userTable } from '$lib/server/db/schema/public';
-import { createSession, SESSION_DURATION } from '$lib/server/session.js';
+import { translator } from '$lib/i18n';
+import { readText, safePath } from '$lib/server/form';
+import { findByEmail } from '$lib/server/db/query/user';
+import { rateLimit } from '$lib/server/rateLimit';
+import { createSession, setSessionCookie } from '$lib/server/session';
 
-const ERROR = 'Invalid username or password';
+import type { Actions, PageServerLoad } from './$types';
 
-export const actions = {
-    default: async ({ request, cookies }) => {
-        const data = await request.formData();
+const DUMMY_HASH = '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 
-        const username = data.get('username') as string;
-        const password = data.get('password') as string;
+export const load: PageServerLoad = async ({ locals, url }) => {
+    if (locals.user) redirect(303, safePath(url.searchParams.get('next')) ?? '/');
+    return {};
+};
 
-        if (!username || !password)
-            return fail(401, { message: ERROR });
+export const actions: Actions = {
+    default: async ({ request, cookies, getClientAddress, locals, url }) => {
+        const t = translator(locals);
 
-        const user = await db.query.userTable.findFirst({
-            where: eq(userTable.username, username),
-        });
+        const limit = rateLimit(`login:${getClientAddress()}`, 10, 60_000);
+        if (limit.limited)
+            return fail(429, { email: '', message: t('tTooManyAttempts') });
 
-        if (!user || !user.passphrase)
-            return fail(401, { message: ERROR });
+        const form = await request.formData();
+        const email = readText(form, 'email');
+        const password = String(form.get('password') ?? '');
 
-        const check = await bcrypt.compare(password, user.passphrase);
-        if (!check)
-            return fail(401, { message: ERROR });
+        if (!email || !password)
+            return fail(400, { email, message: t('tCredentialsRequired') });
 
-        const uid = await createSession(user.uid);
+        const account = await findByEmail(email);
+        const valid = await bcrypt.compare(password, account?.passphrase ?? DUMMY_HASH);
 
-        cookies.set('session', uid, {
-            path: '/',
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: !dev,
-            maxAge: SESSION_DURATION / 1000,
-        });
+        if (!account || !valid)
+            return fail(401, { email, message: t('tCredentialsInvalid') });
 
-        return { message: 'Successfully logged in' };
+        setSessionCookie(cookies, await createSession(account.uid));
+
+        redirect(303, safePath(url.searchParams.get('next')) ?? '/');
     },
 };

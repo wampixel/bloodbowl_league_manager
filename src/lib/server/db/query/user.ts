@@ -1,12 +1,17 @@
-import { db } from '$lib/server/db';
-import { userTable } from '$lib/server/db/schema/public';
+import { eq } from 'drizzle-orm';
 
-import type { NewUser } from '$lib/server/db/schema/public';
+import { db } from '../index';
+import { userTable } from '../schema';
 
-const insert = async (newUser: NewUser) => db.insert(userTable).values(newUser);
+import type { NewUser, User } from '../schema';
 
-export {
-    insert,
+export const findByEmail = async (email: string): Promise<User | undefined> =>
+    db.query.userTable.findFirst({ where: eq(userTable.email, email.toLowerCase()) });
 
-    type NewUser,
+export const insertUser = async (user: NewUser): Promise<User> => {
+    const [created] = await db
+        .insert(userTable)
+        .values({ ...user, email: user.email.toLowerCase() })
+        .returning();
+    return created;
 };

@@ -1,0 +1,2266 @@
+{
+  "id": "476b7192-3e13-451b-b253-30abd1082305",
+  "prevId": "13421933-0acc-4426-a2d3-12bd049e2cef",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.session": {
+      "name": "session",
+      "schema": "",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "varchar(64)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "expire": {
+          "name": "expire",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user": {
+          "name": "user",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "session_user_user_uid_fk": {
+          "name": "session_user_user_uid_fk",
+          "tableFrom": "session",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user": {
+      "name": "user",
+      "schema": "",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passphrase": {
+          "name": "passphrase",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.keyword": {
+      "name": "keyword",
+      "schema": "rules",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "keyword_code_unique": {
+          "name": "keyword_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.player": {
+      "name": "player",
+      "schema": "rules",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "roster": {
+          "name": "roster",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cost": {
+          "name": "cost",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "move": {
+          "name": "move",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "strength": {
+          "name": "strength",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "agility": {
+          "name": "agility",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passing": {
+          "name": "passing",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "armour": {
+          "name": "armour",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "primary": {
+          "name": "primary",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "secondary": {
+          "name": "secondary",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "player_roster_roster_uid_fk": {
+          "name": "player_roster_roster_uid_fk",
+          "tableFrom": "player",
+          "tableTo": "roster",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "roster"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "player_roster_code": {
+          "name": "player_roster_code",
+          "nullsNotDistinct": false,
+          "columns": [
+            "roster",
+            "code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "max_quantity": {
+          "name": "max_quantity",
+          "value": "\"rules\".\"player\".\"quantity\" <= 16"
+        },
+        "min_move": {
+          "name": "min_move",
+          "value": "\"rules\".\"player\".\"move\" >= 1"
+        },
+        "max_move": {
+          "name": "max_move",
+          "value": "\"rules\".\"player\".\"move\" <= 9"
+        },
+        "min_strength": {
+          "name": "min_strength",
+          "value": "\"rules\".\"player\".\"strength\" >= 1"
+        },
+        "max_strength": {
+          "name": "max_strength",
+          "value": "\"rules\".\"player\".\"strength\" <= 8"
+        },
+        "min_agility": {
+          "name": "min_agility",
+          "value": "\"rules\".\"player\".\"agility\" >= 1"
+        },
+        "max_agility": {
+          "name": "max_agility",
+          "value": "\"rules\".\"player\".\"agility\" <= 6"
+        },
+        "min_passing": {
+          "name": "min_passing",
+          "value": "\"rules\".\"player\".\"passing\" >= 0"
+        },
+        "max_passing": {
+          "name": "max_passing",
+          "value": "\"rules\".\"player\".\"passing\" <= 6"
+        },
+        "min_armour": {
+          "name": "min_armour",
+          "value": "\"rules\".\"player\".\"armour\" >= 3"
+        },
+        "max_armour": {
+          "name": "max_armour",
+          "value": "\"rules\".\"player\".\"armour\" <= 11"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "rules.playerToKeyword": {
+      "name": "playerToKeyword",
+      "schema": "rules",
+      "columns": {
+        "player": {
+          "name": "player",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "keyword": {
+          "name": "keyword",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "playerToKeyword_player_player_uid_fk": {
+          "name": "playerToKeyword_player_player_uid_fk",
+          "tableFrom": "playerToKeyword",
+          "tableTo": "player",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "player"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "playerToKeyword_keyword_keyword_uid_fk": {
+          "name": "playerToKeyword_keyword_keyword_uid_fk",
+          "tableFrom": "playerToKeyword",
+          "tableTo": "keyword",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "keyword"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "playerToKeyword_player_keyword_pk": {
+          "name": "playerToKeyword_player_keyword_pk",
+          "columns": [
+            "player",
+            "keyword"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.playerToSkill": {
+      "name": "playerToSkill",
+      "schema": "rules",
+      "columns": {
+        "player": {
+          "name": "player",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skill": {
+          "name": "skill",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "threshold": {
+          "name": "threshold",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "keyword": {
+          "name": "keyword",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "playerToSkill_player_player_uid_fk": {
+          "name": "playerToSkill_player_player_uid_fk",
+          "tableFrom": "playerToSkill",
+          "tableTo": "player",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "player"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "playerToSkill_skill_skill_uid_fk": {
+          "name": "playerToSkill_skill_skill_uid_fk",
+          "tableFrom": "playerToSkill",
+          "tableTo": "skill",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "skill"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "playerToSkill_keyword_keyword_uid_fk": {
+          "name": "playerToSkill_keyword_keyword_uid_fk",
+          "tableFrom": "playerToSkill",
+          "tableTo": "keyword",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "keyword"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "playerToSkill_player_skill_pk": {
+          "name": "playerToSkill_player_skill_pk",
+          "columns": [
+            "player",
+            "skill"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "player_skill_threshold_in_range": {
+          "name": "player_skill_threshold_in_range",
+          "value": "\"rules\".\"playerToSkill\".\"threshold\" IS NULL OR (\"rules\".\"playerToSkill\".\"threshold\" >= 1 AND \"rules\".\"playerToSkill\".\"threshold\" <= 6)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "rules.roster": {
+      "name": "roster",
+      "schema": "rules",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reroll_cost": {
+          "name": "reroll_cost",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "apothecary": {
+          "name": "apothecary",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "roster_code_unique": {
+          "name": "roster_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "rules.skill": {
+      "name": "skill",
+      "schema": "rules",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parameter": {
+          "name": "parameter",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mandatory": {
+          "name": "mandatory",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "skill_code_unique": {
+          "name": "skill_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "league.approval": {
+      "name": "approval",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "league": {
+          "name": "league",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(160)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "varchar(400)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "submitted_by": {
+          "name": "submitted_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "resolved_by": {
+          "name": "resolved_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resolved_at": {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "approval_league_status_idx": {
+          "name": "approval_league_status_idx",
+          "columns": [
+            {
+              "expression": "league",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "approval_league_league_uid_fk": {
+          "name": "approval_league_league_uid_fk",
+          "tableFrom": "approval",
+          "tableTo": "league",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "league"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "approval_submitted_by_user_uid_fk": {
+          "name": "approval_submitted_by_user_uid_fk",
+          "tableFrom": "approval",
+          "tableTo": "user",
+          "columnsFrom": [
+            "submitted_by"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "approval_resolved_by_user_uid_fk": {
+          "name": "approval_resolved_by_user_uid_fk",
+          "tableFrom": "approval",
+          "tableTo": "user",
+          "columnsFrom": [
+            "resolved_by"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "league.audit_entry": {
+      "name": "audit_entry",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "league": {
+          "name": "league",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor": {
+          "name": "actor",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message": {
+          "name": "message",
+          "type": "varchar(256)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "audit_entry_league_idx": {
+          "name": "audit_entry_league_idx",
+          "columns": [
+            {
+              "expression": "league",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "audit_entry_league_league_uid_fk": {
+          "name": "audit_entry_league_league_uid_fk",
+          "tableFrom": "audit_entry",
+          "tableTo": "league",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "league"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "audit_entry_actor_user_uid_fk": {
+          "name": "audit_entry_actor_user_uid_fk",
+          "tableFrom": "audit_entry",
+          "tableTo": "user",
+          "columnsFrom": [
+            "actor"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "league.division": {
+      "name": "division",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "league": {
+          "name": "league",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "division_league_league_uid_fk": {
+          "name": "division_league_league_uid_fk",
+          "tableFrom": "division",
+          "tableTo": "league",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "league"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "division_league_name": {
+          "name": "division_league_name",
+          "nullsNotDistinct": false,
+          "columns": [
+            "league",
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "league.league_invite": {
+      "name": "league_invite",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "league": {
+          "name": "league",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'coach'"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "league_invite_league_idx": {
+          "name": "league_invite_league_idx",
+          "columns": [
+            {
+              "expression": "league",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "league_invite_league_league_uid_fk": {
+          "name": "league_invite_league_league_uid_fk",
+          "tableFrom": "league_invite",
+          "tableTo": "league",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "league"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "league_invite_created_by_user_uid_fk": {
+          "name": "league_invite_created_by_user_uid_fk",
+          "tableFrom": "league_invite",
+          "tableTo": "user",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "league_invite_token_unique": {
+          "name": "league_invite_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "league.league_member": {
+      "name": "league_member",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "league": {
+          "name": "league",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user": {
+          "name": "user",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'coach'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "league_member_league_league_uid_fk": {
+          "name": "league_member_league_league_uid_fk",
+          "tableFrom": "league_member",
+          "tableTo": "league",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "league"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "league_member_user_user_uid_fk": {
+          "name": "league_member_user_user_uid_fk",
+          "tableFrom": "league_member",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "league_member_unique": {
+          "name": "league_member_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "league",
+            "user"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "league.league": {
+      "name": "league",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner": {
+          "name": "owner",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visibility": {
+          "name": "visibility",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'public'"
+        },
+        "opponent_rosters_visible": {
+          "name": "opponent_rosters_visible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "join_mode": {
+          "name": "join_mode",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'invite'"
+        },
+        "tv_cap": {
+          "name": "tv_cap",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1600000
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "league_owner_user_uid_fk": {
+          "name": "league_owner_user_uid_fk",
+          "tableFrom": "league",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "league_tv_cap_positive": {
+          "name": "league_tv_cap_positive",
+          "value": "\"league\".\"league\".\"tv_cap\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "league.match_lineup": {
+      "name": "match_lineup",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "match": {
+          "name": "match",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "team": {
+          "name": "team",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "team_player": {
+          "name": "team_player",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "match_lineup_match_match_uid_fk": {
+          "name": "match_lineup_match_match_uid_fk",
+          "tableFrom": "match_lineup",
+          "tableTo": "match",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "match"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "match_lineup_team_team_uid_fk": {
+          "name": "match_lineup_team_team_uid_fk",
+          "tableFrom": "match_lineup",
+          "tableTo": "team",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "team"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "match_lineup_team_player_team_player_uid_fk": {
+          "name": "match_lineup_team_player_team_player_uid_fk",
+          "tableFrom": "match_lineup",
+          "tableTo": "team_player",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "team_player"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "match_lineup_unique": {
+          "name": "match_lineup_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "match",
+            "team_player"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "league.match_performance": {
+      "name": "match_performance",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "match": {
+          "name": "match",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "team_player": {
+          "name": "team_player",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "completions": {
+          "name": "completions",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "deflections": {
+          "name": "deflections",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "interceptions": {
+          "name": "interceptions",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "casualties": {
+          "name": "casualties",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "touchdowns": {
+          "name": "touchdowns",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "mvp": {
+          "name": "mvp",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "spp_earned": {
+          "name": "spp_earned",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "casualty": {
+          "name": "casualty",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lasting_injury": {
+          "name": "lasting_injury",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "match_performance_match_match_uid_fk": {
+          "name": "match_performance_match_match_uid_fk",
+          "tableFrom": "match_performance",
+          "tableTo": "match",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "match"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "match_performance_team_player_team_player_uid_fk": {
+          "name": "match_performance_team_player_team_player_uid_fk",
+          "tableFrom": "match_performance",
+          "tableTo": "team_player",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "team_player"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "match_performance_unique": {
+          "name": "match_performance_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "match",
+            "team_player"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "match_performance_lasting_injury_needs_casualty": {
+          "name": "match_performance_lasting_injury_needs_casualty",
+          "value": "\"league\".\"match_performance\".\"lasting_injury\" IS NULL OR \"league\".\"match_performance\".\"casualty\" = 'lasting_injury'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "league.match": {
+      "name": "match",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "league": {
+          "name": "league",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "season": {
+          "name": "season",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "round": {
+          "name": "round",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'league'"
+        },
+        "home_team": {
+          "name": "home_team",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "away_team": {
+          "name": "away_team",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "home_score": {
+          "name": "home_score",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "away_score": {
+          "name": "away_score",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "home_casualties": {
+          "name": "home_casualties",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "away_casualties": {
+          "name": "away_casualties",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "home_fans": {
+          "name": "home_fans",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "away_fans": {
+          "name": "away_fans",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "home_winnings": {
+          "name": "home_winnings",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "away_winnings": {
+          "name": "away_winnings",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "home_fans_roll": {
+          "name": "home_fans_roll",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "away_fans_roll": {
+          "name": "away_fans_roll",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "home_no_stalling": {
+          "name": "home_no_stalling",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "away_no_stalling": {
+          "name": "away_no_stalling",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'scheduled'"
+        },
+        "home_confirmed": {
+          "name": "home_confirmed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "away_confirmed": {
+          "name": "away_confirmed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "kickoff_at": {
+          "name": "kickoff_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "played_at": {
+          "name": "played_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "match_league_status_idx": {
+          "name": "match_league_status_idx",
+          "columns": [
+            {
+              "expression": "league",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "match_league_league_uid_fk": {
+          "name": "match_league_league_uid_fk",
+          "tableFrom": "match",
+          "tableTo": "league",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "league"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "match_season_season_uid_fk": {
+          "name": "match_season_season_uid_fk",
+          "tableFrom": "match",
+          "tableTo": "season",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "season"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "match_home_team_team_uid_fk": {
+          "name": "match_home_team_team_uid_fk",
+          "tableFrom": "match",
+          "tableTo": "team",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "home_team"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "match_away_team_team_uid_fk": {
+          "name": "match_away_team_team_uid_fk",
+          "tableFrom": "match",
+          "tableTo": "team",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "away_team"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "match_distinct_teams": {
+          "name": "match_distinct_teams",
+          "value": "\"league\".\"match\".\"home_team\" <> \"league\".\"match\".\"away_team\""
+        },
+        "match_scores_positive": {
+          "name": "match_scores_positive",
+          "value": "\"league\".\"match\".\"home_score\" >= 0 AND \"league\".\"match\".\"away_score\" >= 0"
+        },
+        "match_fans_rolls_are_dice": {
+          "name": "match_fans_rolls_are_dice",
+          "value": "(\"league\".\"match\".\"home_fans_roll\" IS NULL OR (\"league\".\"match\".\"home_fans_roll\" >= 1 AND \"league\".\"match\".\"home_fans_roll\" <= 6))\n                AND (\"league\".\"match\".\"away_fans_roll\" IS NULL OR (\"league\".\"match\".\"away_fans_roll\" >= 1 AND \"league\".\"match\".\"away_fans_roll\" <= 6))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "league.season": {
+      "name": "season",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "league": {
+          "name": "league",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "rounds": {
+          "name": "rounds",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 9
+        },
+        "current_round": {
+          "name": "current_round",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "season_league_league_uid_fk": {
+          "name": "season_league_league_uid_fk",
+          "tableFrom": "season",
+          "tableTo": "league",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "league"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "season_league_number": {
+          "name": "season_league_number",
+          "nullsNotDistinct": false,
+          "columns": [
+            "league",
+            "number"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "season_number_positive": {
+          "name": "season_number_positive",
+          "value": "\"league\".\"season\".\"number\" >= 1"
+        },
+        "season_rounds_positive": {
+          "name": "season_rounds_positive",
+          "value": "\"league\".\"season\".\"rounds\" >= 1"
+        },
+        "season_current_round_in_range": {
+          "name": "season_current_round_in_range",
+          "value": "\"league\".\"season\".\"current_round\" >= 1 AND \"league\".\"season\".\"current_round\" <= \"league\".\"season\".\"rounds\" + 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "league.team_player_skill": {
+      "name": "team_player_skill",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "team_player": {
+          "name": "team_player",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skill": {
+          "name": "skill",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "threshold": {
+          "name": "threshold",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "keyword": {
+          "name": "keyword",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source": {
+          "name": "source",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'roster'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "team_player_skill_team_player_team_player_uid_fk": {
+          "name": "team_player_skill_team_player_team_player_uid_fk",
+          "tableFrom": "team_player_skill",
+          "tableTo": "team_player",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "team_player"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "team_player_skill_skill_skill_uid_fk": {
+          "name": "team_player_skill_skill_skill_uid_fk",
+          "tableFrom": "team_player_skill",
+          "tableTo": "skill",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "skill"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "team_player_skill_keyword_keyword_uid_fk": {
+          "name": "team_player_skill_keyword_keyword_uid_fk",
+          "tableFrom": "team_player_skill",
+          "tableTo": "keyword",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "keyword"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "team_player_skill_unique": {
+          "name": "team_player_skill_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "team_player",
+            "skill"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "team_player_skill_threshold_in_range": {
+          "name": "team_player_skill_threshold_in_range",
+          "value": "\"league\".\"team_player_skill\".\"threshold\" IS NULL OR (\"league\".\"team_player_skill\".\"threshold\" >= 1 AND \"league\".\"team_player_skill\".\"threshold\" <= 6)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "league.team_player": {
+      "name": "team_player",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "team": {
+          "name": "team",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spp": {
+          "name": "spp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "spp_total": {
+          "name": "spp_total",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "advancements": {
+          "name": "advancements",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "ma_bonus": {
+          "name": "ma_bonus",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "st_bonus": {
+          "name": "st_bonus",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "ag_bonus": {
+          "name": "ag_bonus",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "pa_bonus": {
+          "name": "pa_bonus",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "av_bonus": {
+          "name": "av_bonus",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "missing_next_game": {
+          "name": "missing_next_game",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "niggling": {
+          "name": "niggling",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "dead": {
+          "name": "dead",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "journeyman": {
+          "name": "journeyman",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "team_player_team_team_uid_fk": {
+          "name": "team_player_team_team_uid_fk",
+          "tableFrom": "team_player",
+          "tableTo": "team",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "team"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "team_player_position_player_uid_fk": {
+          "name": "team_player_position_player_uid_fk",
+          "tableFrom": "team_player",
+          "tableTo": "player",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "position"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "team_player_number_unique": {
+          "name": "team_player_number_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "team",
+            "number"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "team_player_number_in_range": {
+          "name": "team_player_number_in_range",
+          "value": "\"league\".\"team_player\".\"number\" >= 1 AND \"league\".\"team_player\".\"number\" <= 16"
+        },
+        "team_player_spp_positive": {
+          "name": "team_player_spp_positive",
+          "value": "\"league\".\"team_player\".\"spp\" >= 0 AND \"league\".\"team_player\".\"spp_total\" >= 0"
+        },
+        "team_player_advancements_in_range": {
+          "name": "team_player_advancements_in_range",
+          "value": "\"league\".\"team_player\".\"advancements\" >= 0 AND \"league\".\"team_player\".\"advancements\" <= 6"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "league.team": {
+      "name": "team",
+      "schema": "league",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "coach_name": {
+          "name": "coach_name",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner": {
+          "name": "owner",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "league": {
+          "name": "league",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "division": {
+          "name": "division",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "roster": {
+          "name": "roster",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "treasury": {
+          "name": "treasury",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "rerolls": {
+          "name": "rerolls",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "apothecary": {
+          "name": "apothecary",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "assistant_coaches": {
+          "name": "assistant_coaches",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "cheerleaders": {
+          "name": "cheerleaders",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "dedicated_fans": {
+          "name": "dedicated_fans",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "team_owner_idx": {
+          "name": "team_owner_idx",
+          "columns": [
+            {
+              "expression": "owner",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "team_owner_user_uid_fk": {
+          "name": "team_owner_user_uid_fk",
+          "tableFrom": "team",
+          "tableTo": "user",
+          "columnsFrom": [
+            "owner"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "team_league_league_uid_fk": {
+          "name": "team_league_league_uid_fk",
+          "tableFrom": "team",
+          "tableTo": "league",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "league"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "team_division_division_uid_fk": {
+          "name": "team_division_division_uid_fk",
+          "tableFrom": "team",
+          "tableTo": "division",
+          "schemaTo": "league",
+          "columnsFrom": [
+            "division"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "team_roster_roster_uid_fk": {
+          "name": "team_roster_roster_uid_fk",
+          "tableFrom": "team",
+          "tableTo": "roster",
+          "schemaTo": "rules",
+          "columnsFrom": [
+            "roster"
+          ],
+          "columnsTo": [
+            "uid"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "team_league_name": {
+          "name": "team_league_name",
+          "nullsNotDistinct": false,
+          "columns": [
+            "league",
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "team_treasury_positive": {
+          "name": "team_treasury_positive",
+          "value": "\"league\".\"team\".\"treasury\" >= 0"
+        },
+        "team_rerolls_positive": {
+          "name": "team_rerolls_positive",
+          "value": "\"league\".\"team\".\"rerolls\" >= 0"
+        },
+        "team_staff_positive": {
+          "name": "team_staff_positive",
+          "value": "\"league\".\"team\".\"assistant_coaches\" >= 0 AND \"league\".\"team\".\"cheerleaders\" >= 0"
+        },
+        "team_fans_in_range": {
+          "name": "team_fans_in_range",
+          "value": "\"league\".\"team\".\"dedicated_fans\" >= 1 AND \"league\".\"team\".\"dedicated_fans\" <= 7"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "rules": "rules",
+    "league": "league"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

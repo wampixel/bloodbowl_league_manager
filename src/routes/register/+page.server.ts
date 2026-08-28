@@ -1,41 +1,60 @@
+import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
-import { eq } from 'drizzle-orm';
-import { fail } from '@sveltejs/kit';
 
-import { db } from '$lib/server/db';
-import { insert } from '$lib/server/db/query/user';
-import { userTable } from '$lib/server/db/schema/public.js';
+import { translator } from '$lib/i18n';
+import { COACH_NAME_MAX, COACH_NAME_MIN, readText } from '$lib/server/form';
+import { findByEmail, insertUser } from '$lib/server/db/query/user';
+import { rateLimit } from '$lib/server/rateLimit';
+import { createSession, setSessionCookie } from '$lib/server/session';
 
-export const actions = {
-    default: async ({ request }) => {
-        const data = await request.formData();
+import type { Actions, PageServerLoad } from './$types';
 
-        const username: string = data.get('username') as string;
+const MIN_PASSWORD = 8;
+const MAX_PASSWORD = 72;
+const EMAIL_MAX = 256;
 
-        const match = await db.query.userTable.findFirst({
-            where: eq(userTable.username, username),
+export const load: PageServerLoad = async ({ locals }) => {
+    if (locals.user) redirect(303, '/');
+    return {};
+};
+
+export const actions: Actions = {
+    default: async ({ request, cookies, getClientAddress, locals }) => {
+        const t = translator(locals);
+
+        const limit = rateLimit(`register:${getClientAddress()}`, 5, 60_000);
+        if (limit.limited)
+            return fail(429, { email: '', username: '', message: t('tTooManyAttempts') });
+
+        const form = await request.formData();
+        const email = readText(form, 'email');
+        const username = readText(form, 'username');
+        const password = String(form.get('password') ?? '');
+        const invalid = { email, username };
+
+        if (!email.includes('@') || email.length > EMAIL_MAX)
+            return fail(400, { ...invalid, message: t('tEmailInvalid') });
+
+        if (username.length < COACH_NAME_MIN || username.length > COACH_NAME_MAX)
+            return fail(400, { ...invalid, message: t('tCoachNameRequired') });
+
+        if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD)
+            return fail(400, {
+                ...invalid,
+                message: t('tPasswordLength', { min: MIN_PASSWORD, max: MAX_PASSWORD }),
+            });
+
+        if (await findByEmail(email))
+            return fail(409, { ...invalid, message: t('tEmailTaken') });
+
+        const account = await insertUser({
+            email,
+            username,
+            passphrase: await bcrypt.hash(password, 10),
         });
-        if (!username || username.length > 256 || match) {
-            return fail(400,
-                { message: 'Invalid username (max. 256 chars)' });
-        }
 
-        const password: string = data.get('password') as string;
-        if ((password as string).length < 6) {
-            return fail(400, { message: 'Invalid password (min. 6 chars)' });
-        }
+        setSessionCookie(cookies, await createSession(account.uid));
 
-        const salt = await bcrypt.genSalt(10);
-        const passphrase = bcrypt.hashSync(password, salt);
-
-        await insert({
-            uid: crypto.randomUUID(),
-            username: username,
-            passphrase,
-        });
-
-        // Set session and token here
-
-        return { message: 'Account successfully created ' };
+        redirect(303, '/');
     },
 };
