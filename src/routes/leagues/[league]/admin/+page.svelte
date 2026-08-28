@@ -58,6 +58,8 @@
 
     let league = $derived(page.params.league ?? '');
 
+    let inviteUrl = $derived(data.invite ? `${page.url.origin}/join/${data.invite.token}` : '');
+
     let rules = $derived([
         {
             label: i18n.t('tTvCap'),
@@ -306,6 +308,32 @@
         </div>
 
         <div class="flex flex-col gap-4">
+            <Card title={i18n.t('tInviteLink')}>
+                <p class="text-note text-ink-muted">{i18n.t('tInviteLinkHelp')}</p>
+
+                {#if data.invite}
+                    <p
+                        class="mt-3 rounded-field border border-hairline-strong bg-white/3 px-3 py-2.5
+                            text-note break-all text-ink"
+                    >{inviteUrl}</p>
+                    <p class="mt-1.5 text-note text-ink-faint">
+                        {i18n.t('tInviteExpiresOn', {
+                            date: i18n.formatDate(data.invite.expiresAt, {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                            }),
+                        })}
+                    </p>
+                {/if}
+
+                <form method="POST" action="?/invite" use:enhance class="mt-3.5 flex gap-2.5">
+                    <Button variant={data.invite ? 'secondary' : 'primary'}>
+                        {i18n.t(data.invite ? 'tInviteRenew' : 'tInviteCreate')}
+                    </Button>
+                </form>
+            </Card>
+
             <Card title={i18n.t('tRuleSet')} padded={false}>
                 {#each rules as rule (rule.label)}
                     <ListRow class="flex items-center gap-3">

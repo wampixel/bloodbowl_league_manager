@@ -22,3 +22,8 @@ export const readCount = (
     const count = Number.parseInt(raw, 10);
     return count >= min && count <= max ? count : null;
 };
+
+export const safePath = (value: string | null): string | null =>
+    value !== null && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')
+        ? value
+        : null;

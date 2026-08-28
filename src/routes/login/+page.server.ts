@@ -2,7 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import bcrypt from 'bcryptjs';
 
 import { translator } from '$lib/i18n';
-import { readText } from '$lib/server/form';
+import { readText, safePath } from '$lib/server/form';
 import { findByEmail } from '$lib/server/db/query/user';
 import { rateLimit } from '$lib/server/rateLimit';
 import { createSession, setSessionCookie } from '$lib/server/session';
@@ -11,13 +11,13 @@ import type { Actions, PageServerLoad } from './$types';
 
 const DUMMY_HASH = '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 
-export const load: PageServerLoad = async ({ locals }) => {
-    if (locals.user) redirect(303, '/');
+export const load: PageServerLoad = async ({ locals, url }) => {
+    if (locals.user) redirect(303, safePath(url.searchParams.get('next')) ?? '/');
     return {};
 };
 
 export const actions: Actions = {
-    default: async ({ request, cookies, getClientAddress, locals }) => {
+    default: async ({ request, cookies, getClientAddress, locals, url }) => {
         const t = translator(locals);
 
         const limit = rateLimit(`login:${getClientAddress()}`, 10, 60_000);
@@ -39,6 +39,6 @@ export const actions: Actions = {
 
         setSessionCookie(cookies, await createSession(account.uid));
 
-        redirect(303, '/');
+        redirect(303, safePath(url.searchParams.get('next')) ?? '/');
     },
 };

@@ -92,5 +92,6 @@ Le déploiement demandera un [adaptateur](https://svelte.dev/docs/kit/adapters) 
 ## Documentation
 
 - [`CLAUDE.md`](CLAUDE.md) — architecture, conventions et pièges du projet.
+- [`docs/acces-ligue.md`](docs/acces-ligue.md) — découverte des ligues, lien d'invitation, adhésions.
 - [`docs/journeymen.md`](docs/journeymen.md) — complétion d'un effectif incomplet et limites actuelles.
 - [`docs/match-result.md`](docs/match-result.md) — saisie du résultat, validation, séquence d'après-match.

@@ -11,6 +11,7 @@
     import LeagueNav from '$lib/components/leagueNav.svelte';
 
     import type { Snippet } from 'svelte';
+    import type { LeagueSummary } from '$lib/types/league';
     import type { LayoutServerData } from './$types';
 
     interface Props {
@@ -37,6 +38,30 @@
     let isMember = $derived(role !== 'visitor');
 
 </script>
+
+{#snippet leagueOption(entry: LeagueSummary)}
+    <a
+        role="option"
+        aria-selected={entry.uid === league?.uid}
+        href={resolve('/leagues/[league]/standings', { league: entry.uid })}
+        class="flex items-center gap-2.5 border-b border-rule px-3 py-2.5 transition-colors
+            hover:bg-white/5 {entry.uid === league?.uid ? 'bg-accent-soft' : ''}"
+    >
+        <span
+            class="stat-figure flex size-5.5 flex-none items-center
+                justify-center rounded-chip bg-white/6 text-caret text-ink-muted"
+        >S{entry.seasonNumber}</span>
+        <span class="min-w-0">
+            <span
+                class="block text-label font-semibold
+                    {entry.uid === league?.uid ? 'text-accent' : 'text-ink'}"
+            >{entry.name}</span>
+            <span class="mt-0.5 block text-micro text-ink-muted">
+                {entry.teamCount} · {i18n.t('tRound', { n: entry.round, total: entry.rounds })}
+            </span>
+        </span>
+    </a>
+{/snippet}
 
 <div class="flex min-h-screen flex-col bg-app">
     <header class="sticky top-0 z-30 border-b border-hairline bg-nav">
@@ -81,30 +106,19 @@
                             rounded-menu border border-hairline-strong bg-menu shadow-menu"
                     >
                         {#each data.leagues as entry (entry.uid)}
-                            <a
-                                role="option"
-                                aria-selected={entry.uid === league?.uid}
-                                href={resolve('/leagues/[league]/standings', { league: entry.uid })}
-                                class="flex items-center gap-2.5 border-b border-rule px-3 py-2.5 transition-colors
-                                    hover:bg-white/5 {entry.uid === league?.uid ? 'bg-accent-soft' : ''}"
-                            >
-                                <span
-                                    class="stat-figure flex size-5.5 flex-none items-center
-                                        justify-center rounded-chip bg-white/6 text-caret text-ink-muted"
-                                >S{entry.seasonNumber}</span>
-                                <span class="min-w-0">
-                                    <span
-                                        class="block text-label font-semibold
-                                            {entry.uid === league?.uid ? 'text-accent' : 'text-ink'}"
-                                    >{entry.name}</span>
-                                    <span class="mt-0.5 block text-micro text-ink-muted">
-                                        {entry.teamCount} · {i18n.t('tRound', { n: entry.round, total: entry.rounds })}
-                                    </span>
-                                </span>
-                            </a>
-                        {:else}
-                            <p class="px-3 py-3 text-note text-ink-muted">{i18n.t('tNoLeagues')}</p>
+                            {@render leagueOption(entry)}
                         {/each}
+
+                        {#if data.publicLeagues.length}
+                            <p
+                                class="kicker border-b border-rule bg-white/2 px-3 py-2 text-ink-faint"
+                            >{i18n.t('tPublicLeagues')}</p>
+                            {#each data.publicLeagues as entry (entry.uid)}
+                                {@render leagueOption(entry)}
+                            {/each}
+                        {:else if !data.leagues.length}
+                            <p class="px-3 py-3 text-note text-ink-muted">{i18n.t('tNoLeagues')}</p>
+                        {/if}
                         {#if authenticated}
                             <a
                                 href={resolve('/leagues/new')}

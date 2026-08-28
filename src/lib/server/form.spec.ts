@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readCount, readText } from './form';
+import { readCount, readText, safePath } from './form';
 
 const formOf = (entries: Record<string, string>): FormData => {
     const form = new FormData();
@@ -44,5 +44,21 @@ describe('readCount', () => {
 
     it('ignores the spaces around the value', () => {
         expect(readCount(' 7 ')).toBe(7);
+    });
+});
+
+describe('safePath', () => {
+    it('keeps a path inside the site', () => {
+        expect(safePath('/join/abc')).toBe('/join/abc');
+    });
+
+    it('refuses anything that could leave the site', () => {
+        expect([
+            safePath(null),
+            safePath(''),
+            safePath('//evil.example'),
+            safePath('/\\evil.example'),
+            safePath('https://evil.example'),
+        ]).toEqual([null, null, null, null, null]);
     });
 });

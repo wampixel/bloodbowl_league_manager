@@ -101,6 +101,20 @@ export const leagueMemberTable = leagueSchema.table(
     table => [unique('league_member_unique').on(table.league, table.user)],
 );
 
+export const leagueInviteTable = leagueSchema.table(
+    'league_invite',
+    {
+        uid: uuid().defaultRandom().primaryKey(),
+        league: uuid().notNull().references(() => leagueTable.uid, { onDelete: 'cascade' }),
+        token: varchar({ length: 64 }).notNull().unique(),
+        role: varchar({ enum: LEAGUE_ROLE }).notNull().default('coach'),
+        created_by: uuid().notNull().references(() => userTable.uid, { onDelete: 'cascade' }),
+        expires_at: timestamp({ withTimezone: true }).notNull(),
+        created_at: timestamp({ withTimezone: true }).defaultNow().notNull(),
+    },
+    table => [index('league_invite_league_idx').on(table.league)],
+);
+
 export const teamTable = leagueSchema.table(
     'team',
     {
@@ -304,6 +318,7 @@ export const leagueRelations = relations(leagueTable, ({ one, many }) => ({
     seasons: many(seasonTable),
     divisions: many(divisionTable),
     members: many(leagueMemberTable),
+    invites: many(leagueInviteTable),
     teams: many(teamTable),
     matches: many(matchTable),
     approvals: many(approvalTable),
@@ -433,6 +448,13 @@ export const approvalRelations = relations(approvalTable, ({ one }) => ({
     }),
 }));
 
+export const leagueInviteRelations = relations(leagueInviteTable, ({ one }) => ({
+    leagueRef: one(leagueTable, {
+        fields: [leagueInviteTable.league],
+        references: [leagueTable.uid],
+    }),
+}));
+
 export const auditEntryRelations = relations(auditEntryTable, ({ one }) => ({
     leagueRef: one(leagueTable, {
         fields: [auditEntryTable.league],
@@ -446,6 +468,7 @@ export type Season = typeof seasonTable.$inferSelect;
 export type NewSeason = typeof seasonTable.$inferInsert;
 export type Division = typeof divisionTable.$inferSelect;
 export type LeagueMember = typeof leagueMemberTable.$inferSelect;
+export type LeagueInvite = typeof leagueInviteTable.$inferSelect;
 export type LeagueRole = (typeof LEAGUE_ROLE)[number];
 export type Team = typeof teamTable.$inferSelect;
 export type NewTeam = typeof teamTable.$inferInsert;
